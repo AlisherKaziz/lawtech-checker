@@ -179,4 +179,4 @@ def get_readability_scores(cleaned_text):
     rs = ReadabilityStats(cleaned_text)
     a = rs.get_stats()
 
-    return a
+    return a['flesch_kincaid_grade']

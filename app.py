@@ -3,11 +3,13 @@ from io import StringIO
 import streamlit as st
 from annotated_text import annotated_text
 import fitz
-from src import remove_errors_from_patterns, find_footnotes, check_main_rules, correct_incorrectly_spaced_dates, find_incorrectly_spaced_dates, check_paragraphs_not_start_with_symbols, check_headers, check_paragraphs_start, check_article_numbering, find_incorrect_dates, highlight_errors, remove_footnotes, title_check, display_errors_with_streamlit, display_title_check_res, init_language_tool , get_sents , check_grammar_errors , create_dataframe , check_modal_expressions , check_ambigious_expressions , highlight_errors2 , set_sent_length_threshold , check_long_sents
+from src import remove_errors_from_patterns, find_footnotes, check_main_rules, correct_incorrectly_spaced_dates, find_incorrectly_spaced_dates, check_paragraphs_not_start_with_symbols, check_headers, check_paragraphs_start, check_article_numbering, find_incorrect_dates, highlight_errors, remove_footnotes, title_check, display_errors_with_streamlit, display_title_check_res, init_language_tool , get_sents , check_grammar_errors , create_dataframe , check_modal_expressions , check_ambigious_expressions , highlight_errors2 , set_sent_length_threshold , check_long_sents , get_readability_scores
 from docx import Document
 from st_aggrid import AgGrid
 import spacy
 from spacy.matcher import Matcher
+import pandas as pd
+import streamlit_shadcn_ui as ui
 
 
 st.set_page_config(
@@ -49,6 +51,17 @@ if "sentence_length_threshold" not in st.session_state:
 if "long_sents" not in st.session_state:
     st.session_state["long_sents"] = []
 
+if "modal_errors" not in st.session_state:
+    st.session_state["modal_errors"] = [] 
+
+if "ambg_errors" not in st.session_state:
+    st.session_state["ambg_errors"] = []  
+
+if "flesch_index" not in st.session_state:
+    st.session_state["flesch_index"] = None
+
+
+
 
 
 # Functions
@@ -63,6 +76,10 @@ def reset_session_state():
     st.session_state["output_text_with_errors"] = []
     st.session_state["sentences"] = []
     st.session_state["sentence_length_threshold"] = None
+    st.session_state["modal_errors"] = []
+    st.session_state["flesch_index"] = None
+    st.session_state["long_sents"] = []
+
     
 
 
@@ -154,19 +171,13 @@ with st.sidebar:
                     st.session_state["output_text"]
                 )
                 st.session_state["errors_in_text"] = remove_errors_from_patterns(
-                    st.session_state["errors_in_text"], st.session_state["removed_patterns"])
+                st.session_state["errors_in_text"], st.session_state["removed_patterns"])
                 
-                errors = check_grammar_errors(tool , st.session_state["input_text"])
-                long_sents = check_long_sents(st.session_state["sentences"] , st.session_state["sentence_length_threshold"] , st.session_state["input_text"] )
-                print(type(errors))
-                print(type(long_sents))
+                    
+                
                 #for sent in long_sents:
                     #errors.append(long_sents)
-                st.session_state['errors2_in_text'] = errors
-                abc = long_sents + errors
-                st.session_state["output_text_with_errors"] = highlight_errors2(
-                    st.session_state["output_text"], abc
-                )
+                
                 
                 # uncomment this
                 # st.session_state["title_check_res"] = title_check(
@@ -176,6 +187,27 @@ with st.sidebar:
 # Основной блок
 # st.image('https://miro.medium.com/v2/resize:fit:1400/1*WqId29D5dN_8DhiYQcHa2w.png', width=400)
 st.title("Проверка юр. техники")
+if uploaded_file is not None:
+    if check_buton:
+        with st.status("Проверка документа...", expanded=True) as status:
+            st.write("Проверка на грамматические и лексические ошибки...")
+            errors = check_grammar_errors(tool , st.session_state["input_text"])
+            st.write("Проверка чрезмерно длинных предложений...")
+            long_sents = check_long_sents(st.session_state["sentences"] , st.session_state["sentence_length_threshold"] , st.session_state["input_text"] )
+            st.write("Анализ употребления модальных глаголов и конструкций...")
+            modal_errors = check_modal_expressions(nlp , st.session_state["input_text"])
+            st.session_state["modal_errors"] = modal_errors
+            st.write(" Поиск неоднозначных конструкций, вводных слов и оговорок ...")
+            ambigious_errors = check_ambigious_expressions(nlp , st.session_state["input_text"])
+            st.session_state["ambg_errors"] = ambigious_errors
+            st.session_state['errors2_in_text'] = errors
+            abc = long_sents + errors
+            st.session_state["output_text_with_errors"] = highlight_errors2(
+                st.session_state["output_text"], abc
+            )
+            st.write(" Оценка индекса читабельности ...")
+            flesch_index = get_readability_scores(st.session_state["input_text"])
+            st.session_state["flesch_index"] = flesch_index
 
 # with st.expander("Описание проекта"):
 #     st.write(
@@ -192,19 +224,41 @@ if (
     and st.session_state["output_text_with_errors"] != []
 ):
     st.divider()
-    st.subheader("Найденные ошибки:")
-    df_long_sents = create_dataframe(long_sents)
-    AgGrid(df_long_sents, height=500, width=500)
-    modal_errors = check_modal_expressions(nlp , st.session_state["input_text"])
-    df_modal = create_dataframe(modal_errors)
-    AgGrid(df_modal, height=500, width=500)
-    ambigious_errors = check_ambigious_expressions(nlp , st.session_state["input_text"])
-    df_ambg = create_dataframe(ambigious_errors)
-    AgGrid(df_ambg, height=500, width=500)
-    df = create_dataframe(errors)
-    AgGrid(df, height=500, width=500)
+    st.subheader("Найденные ошибки:") 
+    total_errors = len(st.session_state["errors_in_text"])
+    cols = st.columns(3)
+    with cols[0]:
+        ui.metric_card(title="Общее количество ошибок",content=total_errors, description="", key="card1")
+    with cols[1]:
+        ui.metric_card(title="Индекс Флеша-Кинкейда",content=st.session_state["flesch_index"], description="", key="card2")
+    with cols[2]:
+        ui.metric_card(title="Колличество чрезмерно длинных предложений",content=len(long_sents), description="", key="card3")
+    tab1 , tab2 , tab3 , tab4 , tab5 = st.tabs(["Чрезмерно длинные предложения", "Модальные выражения", "Неоднозначные конструкции" , "Грамматическая-лексическая проверка" , " Контроль единства стиля и структуры документа"])
+    with tab1 :
+        with st.spinner('Проверка чрезмерно длинных предложений...'):
+            st.header("Чрезмерно длинные предложения")
+            df_long_sents = create_dataframe(long_sents)
+            AgGrid(df_long_sents, height=500, width=500)
+    with tab2 :
+        with st.spinner('Поиск модальных конструкций...'):
+            st.header("Модальные конструкции и выражения ")
+            df_modal = create_dataframe(modal_errors)
+            value_counts = df_modal['phrase'].value_counts()
+            st.bar_chart(value_counts)
+    with tab3:
+        with st.spinner('Поиск неоднозначных выражений...'):
+            st.header("Неоднозначные фразы и выражения ")
+            df_ambg = create_dataframe(ambigious_errors)
+            value_counts = df_ambg['phrase'].value_counts()
+            st.bar_chart(value_counts)
+    with tab4:
+        with st.spinner('Проверка на грамматические и лексические ошибки...'):
+            st.header("Грамматические и лексические ошибки ")
+            df = create_dataframe(errors)
+            AgGrid(df, height=500, width=500)
     # st.json(st.session_state["errors_in_text"])
-    display_errors_with_streamlit(st.session_state["errors_in_text"])
+    with tab5:
+        display_errors_with_streamlit(st.session_state["errors_in_text"])
 
     if st.session_state["title_check_res"] != "":
         st.divider()
