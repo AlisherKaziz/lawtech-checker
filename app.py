@@ -1,11 +1,14 @@
 import re
 from io import StringIO
-
 import streamlit as st
 from annotated_text import annotated_text
 import fitz
-from src import remove_errors_from_patterns, find_footnotes, check_main_rules, correct_incorrectly_spaced_dates, find_incorrectly_spaced_dates, check_paragraphs_not_start_with_symbols, check_headers, check_paragraphs_start, check_article_numbering, find_incorrect_dates, highlight_errors, remove_footnotes, title_check, display_errors_with_streamlit, display_title_check_res
+from src import remove_errors_from_patterns, find_footnotes, check_main_rules, correct_incorrectly_spaced_dates, find_incorrectly_spaced_dates, check_paragraphs_not_start_with_symbols, check_headers, check_paragraphs_start, check_article_numbering, find_incorrect_dates, highlight_errors, remove_footnotes, title_check, display_errors_with_streamlit, display_title_check_res, init_language_tool , get_sents , check_grammar_errors , create_dataframe , check_modal_expressions , check_ambigious_expressions , highlight_errors2 , set_sent_length_threshold , check_long_sents
 from docx import Document
+from st_aggrid import AgGrid
+import spacy
+from spacy.matcher import Matcher
+
 
 st.set_page_config(
     page_title="LawTechChecker",
@@ -13,6 +16,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
+tool , nlp  = init_language_tool()
 
 # Создание переменных session state
 if "input_text" not in st.session_state:
@@ -33,6 +37,20 @@ if "errors_in_text" not in st.session_state:
 if "output_text_with_errors" not in st.session_state:
     st.session_state["output_text_with_errors"] = []
 
+if "sentences" not in st.session_state:
+    st.session_state["sentences"] = []
+
+if "errors2_in_text" not in st.session_state:
+    st.session_state["errors2_in_text"] = [] 
+
+if "sentence_length_threshold" not in st.session_state:
+    st.session_state["sentence_length_threshold"] = None
+
+if "long_sents" not in st.session_state:
+    st.session_state["long_sents"] = []
+
+
+
 # Functions
 
 
@@ -41,7 +59,11 @@ def reset_session_state():
     st.session_state["output_text"] = ""
     st.session_state["title_check_res"] = ""
     st.session_state["errors_in_text"] = []
+    st.session_state["errors2_in_text"] = []
     st.session_state["output_text_with_errors"] = []
+    st.session_state["sentences"] = []
+    st.session_state["sentence_length_threshold"] = None
+    
 
 
 def read_text_file(uploaded_file):
@@ -55,13 +77,12 @@ def extract_text_from_docx(docx_file):
     full_text = []
     for para in doc.paragraphs:
         full_text.append(para.text)
-    return '\n'.join(full_text)
+    return '\n'.join(full_text) 
 
 
 # Sidebar
 with st.sidebar:
     st.title("🗂 Ввод данных")
-
     tab1, tab2 = st.tabs(["📁 Данные из файла", "📝 Ввести вручную"])
     with tab1:
         # Вкладка с загрузкой файла, выбором порога и кнопкой предсказания (вкладка 1)
@@ -107,7 +128,10 @@ with st.sidebar:
                 )
                 st.session_state["errors_in_text"] = find_incorrect_dates(
                     st.session_state["output_text"]
-                )
+                ) 
+
+                st.session_state["sentences"] = get_sents(st.session_state["input_text"]) 
+                st.session_state["sentence_length_threshold"] = set_sent_length_threshold(st.session_state["input_text"],st.session_state["sentences"])
 
                 # st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_article_numbering(
                 #     st.session_state["output_text"]
@@ -131,10 +155,19 @@ with st.sidebar:
                 )
                 st.session_state["errors_in_text"] = remove_errors_from_patterns(
                     st.session_state["errors_in_text"], st.session_state["removed_patterns"])
-
-                st.session_state["output_text_with_errors"] = highlight_errors(
-                    st.session_state["output_text"], st.session_state["errors_in_text"]
+                
+                errors = check_grammar_errors(tool , st.session_state["input_text"])
+                long_sents = check_long_sents(st.session_state["sentences"] , st.session_state["sentence_length_threshold"] , st.session_state["input_text"] )
+                print(type(errors))
+                print(type(long_sents))
+                #for sent in long_sents:
+                    #errors.append(long_sents)
+                st.session_state['errors2_in_text'] = errors
+                abc = long_sents + errors
+                st.session_state["output_text_with_errors"] = highlight_errors2(
+                    st.session_state["output_text"], abc
                 )
+                
                 # uncomment this
                 # st.session_state["title_check_res"] = title_check(
                 #     st.session_state["input_text"][:1000])
@@ -160,6 +193,16 @@ if (
 ):
     st.divider()
     st.subheader("Найденные ошибки:")
+    df_long_sents = create_dataframe(long_sents)
+    AgGrid(df_long_sents, height=500, width=500)
+    modal_errors = check_modal_expressions(nlp , st.session_state["input_text"])
+    df_modal = create_dataframe(modal_errors)
+    AgGrid(df_modal, height=500, width=500)
+    ambigious_errors = check_ambigious_expressions(nlp , st.session_state["input_text"])
+    df_ambg = create_dataframe(ambigious_errors)
+    AgGrid(df_ambg, height=500, width=500)
+    df = create_dataframe(errors)
+    AgGrid(df, height=500, width=500)
     # st.json(st.session_state["errors_in_text"])
     display_errors_with_streamlit(st.session_state["errors_in_text"])
 
