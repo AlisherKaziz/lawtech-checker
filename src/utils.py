@@ -341,7 +341,7 @@ def display_errors_with_streamlit(errors):
 
         # Выводим общее количество ошибок
         # st.metric(label="Общее количество ошибок", value=total_errors)
-    
+
         # Преобразование списка ошибок в DataFrame
         df_errors = pd.DataFrame(errors)
         df_errors.rename(

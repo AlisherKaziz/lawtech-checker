@@ -8,3 +8,6 @@ openai
 pymupdf
 python-docx
 streamlit-aggrid
+language-tool-python
+spacy
+ruts
