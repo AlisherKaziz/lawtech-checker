@@ -94,7 +94,7 @@ def extract_text_from_docx(docx_file):
 
 # Sidebar
 with st.sidebar:
-    st.title("🗂 Ввод данных")
+    st.title("Ввод данных")
     tab1, tab2 = st.tabs(["📁 Данные из файла", "📝 Ввести вручную"])
     with tab1:
         # Вкладка с загрузкой файла, выбором порога и кнопкой предсказания (вкладка 1)
@@ -150,10 +150,11 @@ with st.sidebar:
                 # st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_article_numbering(
                 #     st.session_state["output_text"]
                 # )
+
                 # check_main_rules
-                st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_main_rules(
-                    st.session_state["output_text"]
-                )
+                # st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_main_rules(
+                #     st.session_state["output_text"]
+                # )
 
                 # check_paragraphs_start, check_headers
                 # st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_paragraphs_start(
@@ -164,18 +165,15 @@ with st.sidebar:
                 # )
                 # error place
                 # check_paragraphs_not_start_with_symbols
-                st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_paragraphs_not_start_with_symbols(
-                    st.session_state["output_text"]
-                )
-                st.session_state["errors_in_text"] = remove_errors_from_patterns(
-                    st.session_state["errors_in_text"], st.session_state["removed_patterns"])
+                # st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_paragraphs_not_start_with_symbols(
+                #     st.session_state["output_text"]
+                # )
+                # st.session_state["errors_in_text"] = remove_errors_from_patterns(
+                #     st.session_state["errors_in_text"], st.session_state["removed_patterns"])
 
                 # st.session_state["output_text_with_errors"] = highlight_errors(
                 #     st.session_state["output_text"], st.session_state["errors_in_text"]
                 # )
-
-                # for sent in long_sents:
-                # errors.append(long_sents)
 
                 # uncomment this
                 # st.session_state["title_check_res"] = title_check(
@@ -190,15 +188,29 @@ st.subheader("Модуль проверки юридической техник�
 if uploaded_file is not None:
     if check_buton:
         with st.status("Проверка документа...", expanded=True) as status:
+
+            st.write("Проверка на единства стиля и структуры документа...")
+            st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_main_rules(
+                st.session_state["output_text"]
+            )
+            st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_paragraphs_not_start_with_symbols(
+                st.session_state["output_text"]
+            )
+            st.session_state["errors_in_text"] = remove_errors_from_patterns(
+                st.session_state["errors_in_text"], st.session_state["removed_patterns"])
+
             st.write("Проверка на грамматические и лексические ошибки...")
             errors = check_grammar_errors(tool, st.session_state["input_text"])
+
             st.write("Проверка чрезмерно длинных предложений...")
             long_sents = check_long_sents(
                 st.session_state["sentences"], st.session_state["sentence_length_threshold"], st.session_state["input_text"])
+
             st.write("Анализ употребления модальных глаголов и конструкций...")
             modal_errors = check_modal_expressions(
                 nlp, st.session_state["input_text"])
             st.session_state["modal_errors"] = modal_errors
+
             st.write(
                 " Поиск неоднозначных конструкций, вводных слов и оговорок ...")
             ambigious_errors = check_ambigious_expressions(
@@ -207,9 +219,11 @@ if uploaded_file is not None:
             st.session_state['errors2_in_text'] = errors
             # print("My errors", st.session_state["errors_in_text"])
             abc = long_sents + errors + st.session_state["errors_in_text"]
+
             st.session_state["output_text_with_errors"] = highlight_errors2(
                 st.session_state["output_text"], abc
             )
+
             st.write(" Оценка индекса читабельности ...")
             flesch_index = get_readability_scores(
                 st.session_state["input_text"])
@@ -233,8 +247,13 @@ if (
     st.subheader("Найденные ошибки:")
     total_errors = len(st.session_state["errors_in_text"])
     cols = st.columns(3)
+    # показать количество грамматических ошибок
+    # колво модальных выражений
+    # колво неоднозначных выражений
+    # среднюю длину предложения
+    # колво чрезмерно длинных предложений
     with cols[0]:
-        ui.metric_card(title="Общее количество ошибок",
+        ui.metric_card(title="Количество ошибок по стилю и структуре",
                        content=total_errors, description="", key="card1")
     with cols[1]:
         ui.metric_card(title="Индекс Флеша-Кинкейда",
@@ -243,33 +262,29 @@ if (
         if long_sents is not None:
             ui.metric_card(title="Колличество чрезмерно длинных предложений", content=len(
                 long_sents), description="", key="card3")
-    tab1, tab2, tab3, tab4, tab5 = st.tabs(["Чрезмерно длинные предложения", "Модальные выражения", "Неоднозначные конструкции",
-                                           "Грамматическая-лексическая проверка", " Контроль единства стиля и структуры документа"])
+    tab1, tab2, tab3, tab4, tab5 = st.tabs(["Грамматическая-лексическая проверка", "Контроль единства стиля и структуры документа", "Модальные выражения", "Неоднозначные конструкции",
+                                            "Чрезмерно длинные предложения"])
     with tab1:
-        with st.spinner('Проверка чрезмерно длинных предложений...'):
-            st.header("Чрезмерно длинные предложения")
-            df_long_sents = create_dataframe(long_sents)
-            AgGrid(df_long_sents, height=500, width=500)
+        st.header("Грамматические и лексические ошибки ")
+        df = create_dataframe(errors)
+        AgGrid(df, height=500, width=500)
     with tab2:
-        with st.spinner('Поиск модальных конструкций...'):
-            st.header("Модальные конструкции и выражения ")
-            df_modal = create_dataframe(modal_errors)
-            value_counts = df_modal['phrase'].value_counts()
-            st.bar_chart(value_counts)
-    with tab3:
-        with st.spinner('Поиск неоднозначных выражений...'):
-            st.header("Неоднозначные фразы и выражения ")
-            df_ambg = create_dataframe(ambigious_errors)
-            value_counts = df_ambg['phrase'].value_counts()
-            st.bar_chart(value_counts)
-    with tab4:
-        with st.spinner('Проверка на грамматические и лексические ошибки...'):
-            st.header("Грамматические и лексические ошибки ")
-            df = create_dataframe(errors)
-            AgGrid(df, height=500, width=500)
-    # st.json(st.session_state["errors_in_text"])
-    with tab5:
         display_errors_with_streamlit(st.session_state["errors_in_text"])
+    with tab3:
+        st.header("Модальные конструкции и выражения ")
+        df_modal = create_dataframe(modal_errors)
+        value_counts = df_modal['phrase'].value_counts()
+        st.bar_chart(value_counts)
+    with tab4:
+        st.header("Неоднозначные фразы и выражения ")
+        df_ambg = create_dataframe(ambigious_errors)
+        value_counts = df_ambg['phrase'].value_counts()
+        st.bar_chart(value_counts)
+    with tab5:
+        st.header("Чрезмерно длинные предложения")
+        df_long_sents = create_dataframe(long_sents)
+        AgGrid(df_long_sents, height=500, width=500)
+    # st.json(st.session_state["errors_in_text"])
 
     if st.session_state["title_check_res"] != "":
         st.divider()
