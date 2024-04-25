@@ -277,7 +277,7 @@ if (
         st.bar_chart(value_counts)
     with tab4:
         st.header("Неоднозначные фразы и выражения ")
-        df_ambg = create_dataframe(ambigious_errors)
+        df_ambg = create_dataframe(st.session_state["ambg_errors"])
         value_counts = df_ambg['phrase'].value_counts()
         st.bar_chart(value_counts)
     with tab5:
