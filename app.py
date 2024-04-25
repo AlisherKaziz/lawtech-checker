@@ -213,15 +213,15 @@ if uploaded_file is not None:
 
             st.write(
                 " Поиск неоднозначных конструкций, вводных слов и оговорок ...")
-            ambigious_errors = check_ambigious_expressions(
+            st.session_state["ambg_errors"] = check_ambigious_expressions(
                 nlp, st.session_state["input_text"])
-            st.session_state["ambg_errors"] = ambigious_errors
             st.session_state['errors2_in_text'] = errors
             # print("My errors", st.session_state["errors_in_text"])
-            abc = long_sents + errors + st.session_state["errors_in_text"]
+            all_errors = long_sents + errors + \
+                st.session_state["errors_in_text"]
 
             st.session_state["output_text_with_errors"] = highlight_errors2(
-                st.session_state["output_text"], abc
+                st.session_state["output_text"], all_errors
             )
 
             st.write(" Оценка индекса читабельности ...")
