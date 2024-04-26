@@ -99,7 +99,7 @@ def extract_text_from_docx(docx_file):
 
 # Sidebar
 with st.sidebar:
-    st.title("🗂 Ввод данных")
+    st.title("Ввод данных")
     tab1, tab2 = st.tabs(["📁 Данные из файла", "📝 Ввести вручную"])
     with tab1:
         # Вкладка с загрузкой файла, выбором порога и кнопкой предсказания (вкладка 1)
@@ -154,9 +154,9 @@ with st.sidebar:
                 #     st.session_state["output_text"]
                 # )
                 # check_main_rules
-                st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_main_rules(
-                    st.session_state["output_text"]
-                )
+                #st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_main_rules(
+                    #st.session_state["output_text"]
+                #)
 
                 # check_paragraphs_start, check_headers
                 # st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_paragraphs_start(
@@ -167,18 +167,13 @@ with st.sidebar:
                 # )
                 # error place
                 # check_paragraphs_not_start_with_symbols
-                st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_paragraphs_not_start_with_symbols(
-                    st.session_state["output_text"]
-                )
+                #st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_paragraphs_not_start_with_symbols(
+                    #st.session_state["output_text"]
+                #)
                 st.session_state["errors_in_text"] = remove_errors_from_patterns(
                 st.session_state["errors_in_text"], st.session_state["removed_patterns"])
                 
-                    
-                
-                #for sent in long_sents:
-                    #errors.append(long_sents)
-                
-                
+                        
                 # uncomment this
                 # st.session_state["title_check_res"] = title_check(
                 #     st.session_state["input_text"][:1000])
@@ -190,6 +185,16 @@ st.subheader("Модуль проверки юридической техник�
 if uploaded_file is not None:
     if check_buton:
         with st.status("Проверка документа...", expanded=True) as status:
+            st.write("Проверка на единства стиля и структуры документа...")
+            st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_main_rules(
+                st.session_state["output_text"]
+            )
+            st.session_state["errors_in_text"] = st.session_state["errors_in_text"] + check_paragraphs_not_start_with_symbols(
+                st.session_state["output_text"]
+            )
+            st.session_state["errors_in_text"] = remove_errors_from_patterns(
+                st.session_state["errors_in_text"], st.session_state["removed_patterns"])
+            
             st.write("Проверка на грамматические и лексические ошибки...")
             st.session_state['grammar_errors_in_text'] = check_grammar_errors(tool, st.session_state["input_text"])
 
