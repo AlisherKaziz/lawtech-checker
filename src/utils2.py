@@ -1,22 +1,24 @@
 import re
 from docx import Document
-import json 
-from ruts import SentsExtractor, WordsExtractor 
+import json
+from ruts import SentsExtractor, WordsExtractor
 import re
 from nltk.corpus import stopwords
 from ruts import BasicStats
 from ruts import ReadabilityStats
 import language_tool_python
 import spacy
-from spacy.matcher import Matcher 
+from spacy.matcher import Matcher
 import pandas as pd
-import streamlit as st 
+import streamlit as st
+
 
 def get_sents(cleaned_text):
     se = SentsExtractor(tokenizer=re.compile(r'\.|\:|;'))
-    sents = se.extract(cleaned_text) 
+    sents = se.extract(cleaned_text)
 
     return sents
+
 
 @st.cache_resource
 def init_language_tool():
@@ -24,44 +26,47 @@ def init_language_tool():
     tool = language_tool_python.LanguageTool('ru-RU')
     print(type(tool))
     nlp = spacy.load("ru_core_news_sm")
-    return tool , nlp 
+    return tool, nlp
 
-def check_grammar_errors(tool , cleaned_text):
+
+def check_grammar_errors(tool, cleaned_text):
     matches = tool.check(cleaned_text)
     errors = []
-    for match in matches :
-        sent = getattr(match, 'context')  
+    for match in matches:
+        sent = getattr(match, 'context')
         offset = getattr(match, 'offset')
         lent = getattr(match, 'errorLength')
         message = getattr(match, 'message')
         error = {}
-        error['sentence'] = sent 
+        error['sentence'] = sent
         error['error_type'] = message
         error['start'] = offset
         error['end'] = offset + lent
         errors.append(error)
-        
+
     return errors
+
 
 def create_dataframe(errors):
     df = pd.DataFrame(errors)
-    return df 
+    return df
 
-def check_modal_expressions(nlp , cleaned_text):
-    matcher = Matcher(nlp.vocab) 
-   
+
+def check_modal_expressions(nlp, cleaned_text):
+    matcher = Matcher(nlp.vocab)
+
     phrases = [
-    "Может быть", "Возможно", "Скорее всего", "Вероятно", "По-видимому",
-    "Можно предположить", "Как бы то ни было",  "Можно ожидать",
-    "Предположительно", "Будто бы", "Наверное", "Допустим", "Есть вероятность, что",
-    "Не уверен, но", "Может случиться, что", "Пожалуй", "Как предполагается",
-    "Судя по всему", "Следует ожидать", "Можно было бы предположить", "Если предположить",
-    "Нет уверенности, что", "Вполне возможно", "Есть основания полагать", "Можно допустить",
-    "Видимо", "Представляется возможным", "Кажется", "Похоже, что" , "Может" , "Допускается"
-]
+        "Может быть", "Возможно", "Скорее всего", "Вероятно", "По-видимому",
+        "Можно предположить", "Как бы то ни было",  "Можно ожидать",
+        "Предположительно", "Будто бы", "Наверное", "Допустим", "Есть вероятность, что",
+        "Не уверен, но", "Может случиться, что", "Пожалуй", "Как предполагается",
+        "Судя по всему", "Следует ожидать", "Можно было бы предположить", "Если предположить",
+        "Нет уверенности, что", "Вполне возможно", "Есть основания полагать", "Можно допустить",
+        "Видимо", "Представляется возможным", "Кажется", "Похоже, что", "Может", "Допускается"
+    ]
     for phrase in phrases:
         pattern = [{"LOWER": token.lower()} for token in phrase.split()]
-        matcher.add(phrase, [pattern]) 
+        matcher.add(phrase, [pattern])
 
     doc = nlp(cleaned_text)
     matches = matcher(doc)
@@ -73,38 +78,39 @@ def check_modal_expressions(nlp , cleaned_text):
             'start': span.start_char,
             'end': span.end_char
         })
-    return results 
+    return results
 
-def check_ambigious_expressions(nlp , cleaned_text):
-    matcher = Matcher(nlp.vocab) 
-   
+
+def check_ambigious_expressions(nlp, cleaned_text):
+    matcher = Matcher(nlp.vocab)
+
     phrases = [
         "Как правило", "В исключительных случаях", "Обычно", "В большинстве случаев",
         "По моему мнению", "возможно", "скорее всего", "В некоторых случаях",
         "Иногда", "Часто", "С другой стороны", "С одной стороны",
         "В определённых условиях", "Если говорить точнее", "Например", "Однако",
-        "Вероятно", "Не исключено, что", "Как известно", "В идеальном случае" , "По всей видимости",
-    "Исходя из того, что" ,
-    "За исключением случаев, когда",
-    "Теоретически",
-    "С точки зрения",
-    "Соответственно",
-    "В принципе",
-    "По крайней мере",
-    "Следует отметить",
-    "Не без основания",
-    "В частности",
-    "По определённым причинам",
-    "Как ни странно",
-    "В целом",
-    "Собственно говоря",
-    "В зависимости от обстоятельств",
-    "По данным источников"
+        "Вероятно", "Не исключено, что", "Как известно", "В идеальном случае", "По всей видимости",
+        "Исходя из того, что",
+        "За исключением случаев, когда",
+        "Теоретически",
+        "С точки зрения",
+        "Соответственно",
+        "В принципе",
+        "По крайней мере",
+        "Следует отметить",
+        "Не без основания",
+        "В частности",
+        "По определённым причинам",
+        "Как ни странно",
+        "В целом",
+        "Собственно говоря",
+        "В зависимости от обстоятельств",
+        "По данным источников"
     ]
 
     for phrase in phrases:
         pattern = [{"LOWER": token.lower()} for token in phrase.split()]
-        matcher.add(phrase, [pattern]) 
+        matcher.add(phrase, [pattern])
 
     doc = nlp(cleaned_text)
     matches = matcher(doc)
@@ -116,7 +122,8 @@ def check_ambigious_expressions(nlp , cleaned_text):
             'start': span.start_char,
             'end': span.end_char
         })
-    return results 
+    return results
+
 
 def highlight_errors2(text, errors):
     # Sort errors by their start position to handle them in order
@@ -146,7 +153,7 @@ def highlight_errors2(text, errors):
         # print("ERROR TYPE: ", error["error_type"])
         if error["error_type"] in style_and_struct_errors:
             color = "#fea"
-        elif error["error_type"] == "Предложение превышает среднестатистическую длину":
+        elif error["error_type"] == "Чрезмерно длинное предложение":
             color = "#afa"
         else:
             color = "#faa"
@@ -169,36 +176,39 @@ def highlight_errors2(text, errors):
 
     # Call annotated_text with the collected parts
     return parts
-#ooi
+# ooi
 
-def set_sent_length_threshold(cleaned_text , sents):
+
+def set_sent_length_threshold(cleaned_text, sents):
     stats = BasicStats(cleaned_text)
     a = stats.get_stats()
-    threshold = a['n_words']/len(sents) 
+    threshold = a['n_words']/len(sents)
     threshold = threshold * 1.7
-    
-    return threshold  
 
-def check_long_sents(sents , threshold , cleaned_text):
+    return threshold
+
+
+def check_long_sents(sents, threshold, cleaned_text):
     long_sents = []
     for sent in sents:
         try:
             stats = BasicStats(sent)
             a = stats.get_stats()
-            if a['n_words'] > threshold :
-                sent_dict = {} 
+            if a['n_words'] > threshold:
+                sent_dict = {}
                 sent_dict['sentence'] = sent
-                sent_dict['error_type'] = "Предложение превышает среднестатистическую длину"
+                sent_dict['error_type'] = "Чрезмерно длинное предложение"
                 sent_dict['length'] = a['n_words']
-                start_index = cleaned_text.find(sent) 
+                start_index = cleaned_text.find(sent)
                 fin_index = start_index + len(sent)
                 sent_dict['start'] = start_index + 1
                 sent_dict['end'] = fin_index
                 long_sents.append(sent_dict)
         except ValueError as e:
             print(f"Error: {e}")
-    
+
     return long_sents
+
 
 def get_readability_scores(cleaned_text):
     rs = ReadabilityStats(cleaned_text)
