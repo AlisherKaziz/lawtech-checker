@@ -24,8 +24,9 @@ def get_sents(cleaned_text):
 def init_language_tool():
     print("TOOL LAUNCHED")
     tool = language_tool_python.LanguageTool('ru-RU')
-    print(type(tool))
-    nlp = spacy.load("ru_core_news_sm")
+    # print(type(tool))
+    nlp = spacy.load("ru_core_news_lg", disable=['parser', 'tagger','ner'])
+    nlp.max_length = 1000000
     return tool, nlp
 
 
@@ -192,6 +193,7 @@ def check_long_sents(sents, threshold, cleaned_text):
     long_sents = []
     for sent in sents:
         try:
+            sent = sent.strip()
             stats = BasicStats(sent)
             a = stats.get_stats()
             if a['n_words'] > threshold:
@@ -201,11 +203,12 @@ def check_long_sents(sents, threshold, cleaned_text):
                 sent_dict['length'] = a['n_words']
                 start_index = cleaned_text.find(sent)
                 fin_index = start_index + len(sent)
-                sent_dict['start'] = start_index + 1
+                sent_dict['start'] = start_index 
                 sent_dict['end'] = fin_index
                 long_sents.append(sent_dict)
         except ValueError as e:
-            print(f"Error: {e}")
+            # print(f"Error: {e}")
+            continue
 
     return long_sents
 
