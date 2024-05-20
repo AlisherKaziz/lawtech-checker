@@ -11,9 +11,8 @@ import spacy
 from spacy.matcher import Matcher
 import pandas as pd
 import streamlit as st
-import json 
+import json
 from rapidfuzz import fuzz
-from dotenv import dotenv_values, find_dotenv
 from pydantic import BaseModel, Field
 from typing import List
 from llama_index.core.program import LLMTextCompletionProgram
@@ -22,12 +21,8 @@ from llama_index.core.llms import ChatMessage
 from llama_index.llms.anthropic import Anthropic
 
 
-
-
-
-config = dotenv_values(find_dotenv(".c_env"))
-OPENAI_API_KEY = config["ANTHROPIC_API_KEY"]
-OPENAI_API_KEY1 = config['OPENAI_API_KEY']
+ANTHROPIC_API_KEY = st.secrets["ANTHROPIC_API_KEY"]
+OPENAI_API_KEY = st.secrets['OPENAI_API_KEY']
 
 
 def get_sents(cleaned_text):
@@ -37,17 +32,18 @@ def get_sents(cleaned_text):
     for sent in sents:
         sent = sent.strip()
         if len(sent) > 5:
-              # Filter sentences with length greater than 5
-            cleaned_sent = re.sub(r'\s+', ' ', sent.strip())  # Strip whitespace and replace multiple spaces with one
+            # Filter sentences with length greater than 5
+            # Strip whitespace and replace multiple spaces with one
+            cleaned_sent = re.sub(r'\s+', ' ', sent.strip())
             proccesed_sents.append(cleaned_sent)
 
     return proccesed_sents
 
 
-def find_legal_terms(sents , nlp):
-    print("func launched")
-    filename = 'C:/Users/PC/Documents/GitHub/lawtech-checker/src/updated_data.json'
-    with open(filename, 'r' , encoding="utf8") as file:
+def find_legal_terms(sents, nlp):
+    # print("func launched")
+    filename = 'src/static/updated_data.json'
+    with open(filename, 'r', encoding="utf8") as file:
         legal_terms = json.load(file)
     f = []
     for sent in sents:
@@ -56,8 +52,8 @@ def find_legal_terms(sents , nlp):
         lemmatized = [token.lemma_ for token in doc]
 
         flattened_string = " ".join(lemmatized)
-        for term , values   in legal_terms.items():
-            term = ' '+term 
+        for term, values in legal_terms.items():
+            term = ' '+term
             c = fuzz.partial_ratio(term, flattened_string)
             if c > 97:
                 a = {}
@@ -68,20 +64,22 @@ def find_legal_terms(sents , nlp):
 
                 f.append(a)
             if len(f) > 30:
-                print("func finished")
+                # print("func finished")
                 return f
     return f
 
+
 def cross_valid(data):
-    print("CROSS VALID LAUNCED")
+    # print("CROSS VALID LAUNCED")
+
     class Difference_between_two_docs(BaseModel):
         """Simplified datamodel for cross validation."""
 
-        context_diff: str | None = Field(description="If the sentence contains an error in term usage, a detailed explanation will be provided; otherwise, just output the word 'Correct'.") 
-        error_found : bool | None = Field(description="True if term is used incorrectly ")
-        #sent:str | None = Field(description="the sentence provided form the context")
-
-
+        context_diff: str | None = Field(
+            description="If the sentence contains an error in term usage, a detailed explanation will be provided; otherwise, just output the word 'Correct'.")
+        error_found: bool | None = Field(
+            description="True if term is used incorrectly ")
+        # sent:str | None = Field(description="the sentence provided form the context")
 
     prompt = ChatPromptTemplate(
         message_templates=[
@@ -107,8 +105,7 @@ def cross_valid(data):
         ]
     )
 
-
-    llm = Anthropic(model="claude-3-haiku-20240307", api_key=OPENAI_API_KEY)
+    llm = Anthropic(model="claude-3-haiku-20240307", api_key=ANTHROPIC_API_KEY)
 
     program = LLMTextCompletionProgram.from_defaults(
         output_cls=Difference_between_two_docs,
@@ -119,16 +116,17 @@ def cross_valid(data):
 
     results = []
     cnt = 0
-    for d in data :
-        print(cnt)
+    for d in data:
+        # print(cnt)
         cnt = cnt + 1
-        result_rag = program(term = d['term'] , definition= d['definition'], sentence = d['sent'])
+        result_rag = program(
+            term=d['term'], definition=d['definition'], sentence=d['sent'])
         res = result_rag.dict()
         res['sent'] = d['sent']
         res['term'] = d['term']
         results.append(res)
 
-    return results 
+    return results
 
 
 @st.cache_resource
@@ -311,7 +309,7 @@ def check_long_sents(sents, threshold, cleaned_text):
                 sent_dict['length'] = a['n_words']
                 start_index = cleaned_text.find(sent)
                 fin_index = start_index + len(sent)
-                sent_dict['start'] = start_index 
+                sent_dict['start'] = start_index
                 sent_dict['end'] = fin_index
                 long_sents.append(sent_dict)
         except ValueError as e:
@@ -325,8 +323,3 @@ def get_readability_scores(cleaned_text):
     a = rs.get_stats()
 
     return a['flesch_kincaid_grade']
-
-
-
-
-
