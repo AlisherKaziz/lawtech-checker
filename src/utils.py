@@ -1,9 +1,9 @@
 import re
 from typing import List
 import streamlit as st
-from llama_index.bridge.pydantic import BaseModel, Field
-from llama_index.llms import OpenAI
-from llama_index.program import OpenAIPydanticProgram
+# from llama_index.bridge.pydantic import BaseModel, Field
+# from llama_index.llms import OpenAI
+# from llama_index.program import OpenAIPydanticProgram
 import pandas as pd
 import streamlit_shadcn_ui as ui
 from st_aggrid import AgGrid
@@ -11,49 +11,49 @@ from st_aggrid import AgGrid
 OPENAI_API_KEY = st.secrets["OPENAI_API_KEY"]
 
 
-class SyntaxCheck(BaseModel):
-    """Data model for syntax and text formatting check."""
+# class SyntaxCheck(BaseModel):
+#     """Data model for syntax and text formatting check."""
 
-    user_input: str = Field(..., description="The user_input.")
-    valid: bool = Field(
-        ..., description="True if user_input pass the criteria, else False."
-    )
-    error_highlight: str = Field(
-        ..., description="The exact user input that fails to meet the criteria."
-    )
-    error_desc: List[str] = Field(
-        ..., description="The concise description of the error in Russian language."
-    )
+#     user_input: str = Field(..., description="The user_input.")
+#     valid: bool = Field(
+#         ..., description="True if user_input pass the criteria, else False."
+#     )
+#     error_highlight: str = Field(
+#         ..., description="The exact user input that fails to meet the criteria."
+#     )
+#     error_desc: List[str] = Field(
+#         ..., description="The concise description of the error in Russian language."
+#     )
 
 
-def title_check(user_input: str) -> SyntaxCheck:
-    """Check user_input for Title rule from law tech.
+# def title_check(user_input: str) -> SyntaxCheck:
+#     """Check user_input for Title rule from law tech.
 
-    Args:
-        user_input (str): Legal document to check.
+#     Args:
+#         user_input (str): Legal document to check.
 
-    """
-    prompt_str = """
-    Instructions:
+#     """
+#     prompt_str = """
+#     Instructions:
 
-    You are an AI language model capable of analyzing and evaluating legal documents according to the following text formatting and syntax rule:
+#     You are an AI language model capable of analyzing and evaluating legal documents according to the following text formatting and syntax rule:
 
-    The title (Title) of the normative legal act must indicate the subject of regulation of the adopted normative legal act and must be brief.
-    Your task is to analyze the input legal document and check if the title meets the specified criteria. If the title does not meet the criteria, please highlight it in the text and provide a brief explanation of the error. If the title meets the criteria, please indicate that the title is error-free.
-    With the following JSON format.
+#     The title (Title) of the normative legal act must indicate the subject of regulation of the adopted normative legal act and must be brief.
+#     Your task is to analyze the input legal document and check if the title meets the specified criteria. If the title does not meet the criteria, please highlight it in the text and provide a brief explanation of the error. If the title meets the criteria, please indicate that the title is error-free.
+#     With the following JSON format.
 
-    Input: {user_input}
+#     Input: {user_input}
 
-    Output: """
+#     Output: """
 
-    program = OpenAIPydanticProgram.from_defaults(
-        output_cls=SyntaxCheck,
-        llm=OpenAI(api_key=OPENAI_API_KEY, model="gpt-4"),
-        prompt_template_str=prompt_str,
-        verbose=True,
-    )
+#     program = OpenAIPydanticProgram.from_defaults(
+#         output_cls=SyntaxCheck,
+#         llm=OpenAI(api_key=OPENAI_API_KEY, model="gpt-4"),
+#         prompt_template_str=prompt_str,
+#         verbose=True,
+#     )
 
-    return program(user_input=user_input)
+#     return program(user_input=user_input)
 
 
 def remove_footnotes(text):

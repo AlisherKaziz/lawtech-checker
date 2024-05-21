@@ -1,9 +1,10 @@
 streamlit
 st-annotated-text
 streamlit-shadcn-ui
-pydantic==2.6.1
-pydantic_core==2.16.2
-llama-index==0.9.44
+pydantic
+pydantic_core
+llama-index
+llama-index-llms-anthropic
 openai
 pymupdf
 python-docx
@@ -11,3 +12,4 @@ streamlit-aggrid
 language-tool-python
 spacy
 ruts
+rapidfuzz

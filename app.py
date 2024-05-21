@@ -2,8 +2,8 @@ import re
 from io import StringIO
 import streamlit as st
 from annotated_text import annotated_text
-#import fitz
-from src import remove_errors_from_patterns, find_footnotes, check_main_rules, correct_incorrectly_spaced_dates, find_incorrectly_spaced_dates, check_paragraphs_not_start_with_symbols, check_headers, check_paragraphs_start, check_article_numbering, find_incorrect_dates, highlight_errors, remove_footnotes, display_errors_with_streamlit, display_title_check_res, init_language_tool, get_sents, check_grammar_errors, create_dataframe, check_modal_expressions, check_ambigious_expressions, highlight_errors2, set_sent_length_threshold, check_long_sents, get_readability_scores , find_legal_terms , cross_valid
+# import fitz
+from src import remove_errors_from_patterns, find_footnotes, check_main_rules, correct_incorrectly_spaced_dates, find_incorrectly_spaced_dates, check_paragraphs_not_start_with_symbols, check_headers, check_paragraphs_start, check_article_numbering, find_incorrect_dates, highlight_errors, remove_footnotes, display_errors_with_streamlit, display_title_check_res, init_language_tool, get_sents, check_grammar_errors, create_dataframe, check_modal_expressions, check_ambigious_expressions, highlight_errors2, set_sent_length_threshold, check_long_sents, get_readability_scores, find_legal_terms, cross_valid
 from docx import Document
 from st_aggrid import AgGrid
 import spacy
@@ -26,6 +26,12 @@ if "input_text" not in st.session_state:
 
 if "output_text" not in st.session_state:
     st.session_state["output_text"] = "" 
+
+if "legal_terms" not in st.session_state:
+    st.session_state["legal_terms"] = []
+
+if "cross_valid_terms" not in st.session_state:
+    st.session_state["cross_valid_terms"] = []
 
 if "legal_terms" not in st.session_state:
     st.session_state["legal_terms"] = []
@@ -84,7 +90,6 @@ def reset_session_state():
     st.session_state["long_sents_errors"] = []
     st.session_state["legal_terms"] = []
     st.session_state["cross_valid_terms"] = []
-
 
 
 def read_text_file(uploaded_file):
@@ -207,10 +212,12 @@ if uploaded_file is not None:
             st.session_state['grammar_errors_in_text'] = check_grammar_errors(
                 tool, st.session_state["input_text"])
             st.write("Выявление юридических терминов...")
-            st.session_state["legal_terms"] = find_legal_terms(st.session_state["sentences"] , nlp)
+            st.session_state["legal_terms"] = find_legal_terms(
+                st.session_state["sentences"], nlp)
 
-            st.write("Кросс_валидация выявленных терминов...")
-            st.session_state["cross_valid_terms"] = cross_valid(st.session_state["legal_terms"])
+            st.write("Кросс-валидация выявленных терминов...")
+            st.session_state["cross_valid_terms"] = cross_valid(
+                st.session_state["legal_terms"])
 
             st.write("Проверка чрезмерно длинных предложений...")
             st.session_state["long_sents_errors"] = check_long_sents(
@@ -253,7 +260,7 @@ if (
     st.subheader("Найденные ошибки:")
     total_errors = len(st.session_state["errors_in_text"])
     # First row with three columns
-    col0, col1, col2 , col7 = st.columns([1, 1, 1 , 1])
+    col0, col1, col2, col7 = st.columns([1, 1, 1, 1])
     with col0:
         ui.metric_card(title="Количество грамматических-лексических ошибок",
                        content=len(st.session_state['grammar_errors_in_text']), description="", key="card0")
@@ -262,11 +269,11 @@ if (
                        content=total_errors, description="", key="card1")
     with col2:
         ui.metric_card(title="Индекс Флеша-Кинкейда",
-                       content=round(st.session_state["flesch_index"], 2), description="", key="card2") 
+                       content=round(st.session_state["flesch_index"], 2), description="", key="card2")
     with col7:
-         if st.session_state["legal_terms"] != []:
-             ui.metric_card(title="Количество найденных терминов",
-                            content=len(st.session_state["legal_terms"]), description="", key="card7")
+        if st.session_state["legal_terms"] != []:
+            ui.metric_card(title="Количество найденных терминов",
+                           content=len(st.session_state["legal_terms"]), description="", key="card7")
 
     # Second row with four columns
     col3, col4, col5, col6 = st.columns([1, 1, 1, 1])
@@ -290,10 +297,9 @@ if (
     #         ui.metric_card(title="Количество найденных терминов",
     #                        content=len(st.session_state["legal_terms"]), description="", key="card7")
 
+    tab1, tab2, tab6, tab3, tab4, tab5 = st.tabs(["Грамматическая-лексическая проверка", "Контроль единства стиля и структуры документа", "Кросс-валидация терминов", "Модальные выражения", "Неоднозначные конструкции",
+                                                  "Чрезмерно длинные предложения"])
 
-    tab1, tab2, tab6 , tab3, tab4, tab5 = st.tabs(["Грамматическая-лексическая проверка", "Контроль единства стиля и структуры документа", "Кросс-валидация терминов" , "Модальные выражения", "Неоднозначные конструкции",
-                                            "Чрезмерно длинные предложения"])
-    
     with tab1:
         st.header("Грамматические и лексические ошибки ")
         df = create_dataframe(st.session_state['grammar_errors_in_text'])
@@ -304,15 +310,17 @@ if (
         display_errors_with_streamlit(st.session_state["errors_in_text"])
     with tab6:
         st.header("Кросс-валидация терминов")
-        df_cross_valid_terms = create_dataframe(st.session_state["cross_valid_terms"])
+        df_cross_valid_terms = create_dataframe(
+            st.session_state["cross_valid_terms"])
         n_columns = {
-            'context_diff' :'Вывод/Объяснения' , 
-            'error_found' : 'Результат' , 
-            'sent' : 'Предложение' , 
-            'term' : 'Термин'
-            }
-        df_cross_valid_terms = df_cross_valid_terms.rename(columns = n_columns )
-        AgGrid(df_cross_valid_terms, key="cross_validation", height=500, width=500)
+            'context_diff': 'Вывод/Объяснения',
+            'error_found': 'Результат',
+            'sent': 'Предложение',
+            'term': 'Термин'
+        }
+        df_cross_valid_terms = df_cross_valid_terms.rename(columns=n_columns)
+        AgGrid(df_cross_valid_terms, key="cross_validation",
+               height=500, width=500)
     with tab3:
         st.header("Модальные конструкции и выражения ")
         df_modal = create_dataframe(st.session_state["modal_errors"])
