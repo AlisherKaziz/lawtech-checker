@@ -5,7 +5,7 @@ from annotated_text import annotated_text
 # import fitz
 from src import remove_errors_from_patterns, find_footnotes, check_main_rules, correct_incorrectly_spaced_dates, find_incorrectly_spaced_dates, check_paragraphs_not_start_with_symbols, check_headers, check_paragraphs_start, check_article_numbering, find_incorrect_dates, highlight_errors, remove_footnotes, display_errors_with_streamlit, display_title_check_res, init_language_tool, get_sents, check_grammar_errors, create_dataframe, check_modal_expressions, check_ambigious_expressions, highlight_errors2, set_sent_length_threshold, check_long_sents, get_readability_scores, find_legal_terms, cross_valid
 from docx import Document
-from st_aggrid import AgGrid
+from st_aggrid import AgGrid, ColumnsAutoSizeMode
 import spacy
 from spacy.matcher import Matcher
 import pandas as pd
@@ -295,8 +295,9 @@ if (
     with tab1:
         st.header("Грамматические и лексические ошибки ")
         df = create_dataframe(st.session_state['grammar_errors_in_text'])
-        AgGrid(df, key="grammar_errors", height=500, width=500)
-        print(df.shape)
+        # AgGrid(df, key="grammar_errors", height=500, width=500)
+        st.dataframe(df, use_container_width=True, hide_index=True)
+        # print(df.shape)
     with tab2:
         st.header("Контроль единства стиля и структуры ")
         display_errors_with_streamlit(st.session_state["errors_in_text"])
@@ -311,8 +312,11 @@ if (
             'term': 'Термин'
         }
         df_cross_valid_terms = df_cross_valid_terms.rename(columns=n_columns)
-        AgGrid(df_cross_valid_terms, key="cross_validation",
-               height=500, width=500)
+        df_cross_valid_terms = df_cross_valid_terms[df_cross_valid_terms['Результат'] == True]
+        df_cross_valid_terms = df_cross_valid_terms[['Предложение', 'Термин', 'Вывод/Объяснения']]
+        st.dataframe(df_cross_valid_terms, use_container_width=True)
+        # AgGrid(df_cross_valid_terms, key="cross_validation",
+        #        height=500, width=500, columns_auto_size_mode=ColumnsAutoSizeMode.FIT_CONTENTS)
     with tab3:
         st.header("Модальные конструкции и выражения ")
         df_modal = create_dataframe(st.session_state["modal_errors"])
@@ -326,7 +330,8 @@ if (
     with tab5:
         st.header("Чрезмерно длинные предложения")
         df_long_sents = create_dataframe(st.session_state["long_sents_errors"])
-        AgGrid(df_long_sents, key="long_sents", height=500, width=500)
+        # AgGrid(df_long_sents, key="long_sents", height=500, width=500)
+        st.dataframe(df_long_sents, use_container_width=True, hide_index=True)
     # st.json(st.session_state["errors_in_text"])
 
     # if st.session_state["title_check_res"] != "":
