@@ -355,7 +355,8 @@ def display_errors_with_streamlit(errors):
             st.write("Детали ошибок:")
             # st.table(df_errors[["Тип ошибки", "Текст ошибки"]])
             df_errors = df_errors.drop_duplicates()
-            AgGrid(df_errors, height=500, width=500)
+            # AgGrid(df_errors, height=500, width=500)
+            st.dataframe(df_errors, use_container_width=True, hide_index=True)
             st.divider()
             # with col2:
             # Преобразование подсчетов в DataFrame
