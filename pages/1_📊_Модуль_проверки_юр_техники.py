@@ -18,6 +18,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
 tool, nlp = init_language_tool()
 
 # Создание переменных session state
@@ -313,7 +314,8 @@ if (
         }
         df_cross_valid_terms = df_cross_valid_terms.rename(columns=n_columns)
         df_cross_valid_terms = df_cross_valid_terms[df_cross_valid_terms['Результат'] == True]
-        df_cross_valid_terms = df_cross_valid_terms[['Предложение', 'Термин', 'Вывод/Объяснения']]
+        df_cross_valid_terms = df_cross_valid_terms[[
+            'Предложение', 'Термин', 'Вывод/Объяснения']]
         st.dataframe(df_cross_valid_terms, use_container_width=True)
         # AgGrid(df_cross_valid_terms, key="cross_validation",
         #        height=500, width=500, columns_auto_size_mode=ColumnsAutoSizeMode.FIT_CONTENTS)
