@@ -550,30 +550,50 @@ def lawsuit_category_prob(input):
     )
 
     result_rag = program(issue=input, categs=categories)
-
+    # print(result_rag)
     file_path = 'src/static/lawsuits.csv'
 
     df = pd.read_csv(file_path)
     df['category'] = df['category'].str.strip()
-    filtered_df = df[df['category'] == result_rag.categ]
-    fully_granted_prob = float(
-        filtered_df['claim_fully_granted_probability'].values)
-    partially_granted_prob = float(
-        filtered_df['claim_partially_granted_probability'].values)
-    denied_prob = float(filtered_df['claim_denied_probability'].values)
-    fully_granted_prob = round(fully_granted_prob, 2)
-    partially_granted_prob = round(partially_granted_prob, 2)
-    denied_prob = round(denied_prob, 2)
+    if result_rag.categ != 'другое/без категорий':
+        # print(f"\n {result_rag.categ} \n")
+        filtered_df = df[df['category'].str.replace(
+            ',', '') == result_rag.categ.replace(',', '')]
+        # print(f"\n {filtered_df} \n")
+        if len(filtered_df) == 0:
+            result = {}
+            result['category'] = result_rag.categ
+            result['fully_granted_prob'] = 0
+            result['partially_granted_prob'] = 0
+            result['denied_prob'] = 0
+            result['lawsuit_ids'] = []
+            return result
+        else:
+            fully_granted_prob = float(
+                filtered_df['claim_fully_granted_probability'].values)
+            partially_granted_prob = float(
+                filtered_df['claim_partially_granted_probability'].values)
+            denied_prob = float(filtered_df['claim_denied_probability'].values)
+            fully_granted_prob = round(fully_granted_prob, 2)
+            partially_granted_prob = round(partially_granted_prob, 2)
+            denied_prob = round(denied_prob, 2)
 
-    ids = filtered_df['lawsuit_id']
-    ids = ids.iloc[0]
-    ids = ast.literal_eval(ids)
-    result = {}
-    result['category'] = result_rag.categ
-    result['fully_granted_prob'] = fully_granted_prob
-    result['partially_granted_prob'] = partially_granted_prob
-    result['denied_prob'] = denied_prob,
-    result['lawsuit_ids'] = [ids]
+            ids = filtered_df['lawsuit_id']
+            ids = ids.iloc[0]
+            ids = ast.literal_eval(ids)
+            result = {}
+            result['category'] = result_rag.categ
+            result['fully_granted_prob'] = fully_granted_prob
+            result['partially_granted_prob'] = partially_granted_prob
+            result['denied_prob'] = denied_prob,
+            result['lawsuit_ids'] = [ids]
+    else:
+        result = {}
+        result['category'] = result_rag.categ
+        result['fully_granted_prob'] = 0
+        result['partially_granted_prob'] = 0
+        result['denied_prob'] = 0
+        result['lawsuit_ids'] = []
     return result
 
 
@@ -581,6 +601,7 @@ def answer_issue(issue, result):
     category, fully_granted_prob, denied_prob = result[
         'Категория дела'], result['Вероятность полного одобрения'], result['Вероятность отказа']
     response = openai.chat.completions.create(
+        # gpt-4o, gpt-3.5-turbo
         model="gpt-4o",
         messages=[
             {"role": "system", "content": "You are an expert legal assistant tasked with giving a competent answer to user's legal issue based on Kazakhstan's laws. You are also provided with a category and outcome probabilities of the issue , that you will have to include in your response"},
