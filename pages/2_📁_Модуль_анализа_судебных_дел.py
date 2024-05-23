@@ -80,13 +80,23 @@ if check_buton and st.session_state["lawsuit"] != "":
     }
     st.session_state["res_category_prob"].rename(
         columns=renamed_columns, inplace=True)
-    st.session_state["similar_cases"] = st.session_state["res_category_prob"]["Похожие случаи"]
+
+    st.session_state["similar_cases"] = st.session_state["res_category_prob"]["Похожие случаи"].tolist()
+
     st.session_state["res_category_prob"].drop(
         columns=["Похожие случаи"], inplace=True)
     st.table(st.session_state["res_category_prob"].round(decimals=2))
+
+    st.divider()
+    st.subheader("Список похожих случаев")
+    badge_list_cases = []
+    for case in st.session_state["similar_cases"][0][:10]:
+        badge_list_cases.append((str(case) + '.txt', "outline"))
+    ui.badges(badge_list=badge_list_cases,
+              class_name="flex gap-2", key="badges1")
+
     st.divider()
     st.subheader("Ответ ИИ по вашему делу")
-    # st.write(st.session_state["legal_response"])
     st.write_stream(answer_issue(
         st.session_state["lawsuit"], st.session_state["res_category_prob"]))
 
