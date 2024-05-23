@@ -48,7 +48,7 @@ st.subheader(
 
 # on_change=reset_session_state
 st.session_state["lawsuit"] = st.text_area(
-    "Пожалуйста введите ваш вопрос/иск:")
+    "Пожалуйста введите ваш вопрос/иск:", placeholder="Опишите свою ситуацию понятным и доступным языком и приведите все факты которые Вам известны")
 
 check_buton = st.button(
     "Анализировать",
