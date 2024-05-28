@@ -23,6 +23,7 @@ import openai
 import pandas as pd
 import ast
 import numpy as np
+from streamlit_pdf_viewer import pdf_viewer
 
 
 ANTHROPIC_API_KEY = st.secrets["ANTHROPIC_API_KEY"]
@@ -342,6 +343,7 @@ def check_grammar_errors(tool, cleaned_text):
     return errors
 
 
+@st.cache_data
 def create_dataframe(errors):
     df = pd.DataFrame(errors)
     return df
@@ -512,6 +514,13 @@ def get_readability_scores(cleaned_text):
     return a['flesch_kincaid_grade']
 
 
+def display_pdf_view(pdf_path):
+    if pdf_path is not None:
+        filepath = f"data/lawsuits/{pdf_path}"
+        pdf_viewer(input=filepath, width=700, height=800)
+
+
+@st.cache_data
 def lawsuit_category_prob(input):
     class Category(BaseModel):
         """Simplified datamodel for cross validation."""
@@ -602,7 +611,7 @@ def answer_issue(issue, result):
         'Категория дела'], result['Вероятность полного одобрения'], result['Вероятность отказа']
     response = openai.chat.completions.create(
         # gpt-4o, gpt-3.5-turbo
-        model="gpt-4o",
+        model="gpt-3.5-turbo",
         messages=[
             {"role": "system", "content": "You are an expert legal assistant tasked with giving a competent answer to user's legal issue based on Kazakhstan's laws. You are also provided with a category and outcome probabilities of the issue , that you will have to include in your response. All outputs must be in Russian language"},
             {"role": "user", "content": f"Here is the issue , the category , granting probability and denying probability: \n------\n{issue}\n------\n{category}\n------\n{fully_granted_prob}\n------\n{denied_prob}\n------\n"},

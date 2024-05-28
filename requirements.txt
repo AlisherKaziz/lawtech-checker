@@ -13,3 +13,5 @@ language-tool-python
 spacy
 ruts
 rapidfuzz
+streamlit-pdf-viewer
+streamlit-modal

@@ -3,7 +3,7 @@ from io import StringIO
 import streamlit as st
 from annotated_text import annotated_text
 # import fitz
-from src import remove_errors_from_patterns, find_footnotes, check_main_rules, correct_incorrectly_spaced_dates, find_incorrectly_spaced_dates, check_paragraphs_not_start_with_symbols, check_headers, check_paragraphs_start, check_article_numbering, find_incorrect_dates, highlight_errors, remove_footnotes, display_errors_with_streamlit, display_title_check_res, init_language_tool, get_sents, check_grammar_errors, create_dataframe, check_modal_expressions, check_ambigious_expressions, highlight_errors2, set_sent_length_threshold, check_long_sents, get_readability_scores, find_legal_terms, cross_valid, lawsuit_category_prob, answer_issue
+from src import display_pdf_view, remove_errors_from_patterns, find_footnotes, check_main_rules, correct_incorrectly_spaced_dates, find_incorrectly_spaced_dates, check_paragraphs_not_start_with_symbols, check_headers, check_paragraphs_start, check_article_numbering, find_incorrect_dates, highlight_errors, remove_footnotes, display_errors_with_streamlit, display_title_check_res, init_language_tool, get_sents, check_grammar_errors, create_dataframe, check_modal_expressions, check_ambigious_expressions, highlight_errors2, set_sent_length_threshold, check_long_sents, get_readability_scores, find_legal_terms, cross_valid, lawsuit_category_prob, answer_issue
 from docx import Document
 from st_aggrid import AgGrid
 import spacy
@@ -11,6 +11,7 @@ from spacy.matcher import Matcher
 import pandas as pd
 import streamlit_shadcn_ui as ui
 import streamlit.components.v1 as components
+from streamlit_modal import Modal
 
 st.set_page_config(layout="wide")
 
@@ -30,6 +31,14 @@ if "legal_response" not in st.session_state:
     st.session_state["legal_response"] = None
 if "similar_cases" not in st.session_state:
     st.session_state["similar_cases"] = None
+if "selected_option" not in st.session_state:
+    st.session_state["selected_option"] = None
+if "list_cases" not in st.session_state:
+    st.session_state["list_cases"] = None
+if "analyze_button" not in st.session_state:
+    st.session_state["analyze_button"] = False
+if "ai_response" not in st.session_state:
+    st.session_state["ai_response"] = None
 
 
 def reset_session_state():
@@ -41,6 +50,10 @@ def reset_session_state():
     st.session_state["res_category_prob"] = None
     st.session_state["legal_response"] = None
     st.session_state["similar_cases"] = None
+    st.session_state["selected_option"] = None
+    st.session_state["list_cases"] = None
+    st.session_state["analyze_button"] = False
+    st.session_state["ai_response"] = None
 
 
 st.subheader(
@@ -56,7 +69,12 @@ check_buton = st.button(
     use_container_width=False,
     key="button1",
 )
-if check_buton and st.session_state["lawsuit"] != "":
+
+if check_buton:
+    st.session_state["analyze_button"] = True
+
+
+if st.session_state["analyze_button"] and st.session_state["lawsuit"] != "":
     # dict_df  = lawsuit_category_prob(st.session_state["lawsuit"])
     with st.spinner('Распознавание категорий и генерация ответа...'):
         st.session_state["res_category_prob"] = lawsuit_category_prob(
@@ -89,17 +107,37 @@ if check_buton and st.session_state["lawsuit"] != "":
 
     st.divider()
     st.subheader("Список похожих случаев")
-    badge_list_cases = []
-    for case in st.session_state["similar_cases"][0][:10]:
-        badge_list_cases.append((str(case) + '.txt', "outline"))
-    ui.badges(badge_list=badge_list_cases,
-              class_name="flex gap-2", key="badges1")
+    # badge_list_cases = []
+    st.session_state["list_cases"] = []
+
+    st.session_state["list_cases"] = [
+        'delo-1.pdf',
+        'delo-2.pdf',
+        'delo-3.pdf',
+        'delo-4.pdf'
+    ]
+    # for case in st.session_state["similar_cases"][0][:10]:
+    #     st.session_state["list_cases"].append((str(case) + '.pdf'))
+    #     # badge_list_cases.append((str(case) + '.txt', "outline"))
+
+    # ui.badges(badge_list=badge_list_cases,
+    #           class_name="flex gap-2", key="badges1")
+
+    # on_change=on_select(st.session_state["selected_option"])
+
+    st.session_state["selected_option"] = st.selectbox(
+        "Список похожих дел:", st.session_state["list_cases"], index=None, placeholder="Выберите документ дела")
+    # print(st.session_state["selected_option"])
+    display_pdf_view(st.session_state["selected_option"])
 
     st.divider()
     st.subheader("Ответ ИИ по вашему делу")
-    st.write_stream(answer_issue(
-        st.session_state["lawsuit"], st.session_state["res_category_prob"]))
 
+    if st.session_state["ai_response"] is None:
+        st.session_state["ai_response"] = st.write_stream(answer_issue(
+            st.session_state["lawsuit"], st.session_state["res_category_prob"]))
+    else:
+        st.write(st.session_state["ai_response"])
     # col1, col2, col7 = st.columns([1, 1, 1])
     # with col1:
     #     ui.metric_card(title="Вероятность полного одобрения",
