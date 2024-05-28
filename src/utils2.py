@@ -611,7 +611,7 @@ def answer_issue(issue, result):
         'Категория дела'], result['Вероятность полного одобрения'], result['Вероятность отказа']
     response = openai.chat.completions.create(
         # gpt-4o, gpt-3.5-turbo
-        model="gpt-3.5-turbo",
+        model="gpt-4o",
         messages=[
             {"role": "system", "content": "You are an expert legal assistant tasked with giving a competent answer to user's legal issue based on Kazakhstan's laws. You are also provided with a category and outcome probabilities of the issue , that you will have to include in your response. All outputs must be in Russian language"},
             {"role": "user", "content": f"Here is the issue , the category , granting probability and denying probability: \n------\n{issue}\n------\n{category}\n------\n{fully_granted_prob}\n------\n{denied_prob}\n------\n"},
