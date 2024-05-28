@@ -1,0 +1,121 @@
+"""Index and engines generation functions."""
+
+import logging
+import os
+from typing import List
+from pydantic import Field
+import streamlit as st
+import chromadb
+
+from engine.prompts import (
+    SUB_QUESTION_TEXT_QA_HAIKU_PROMPT,
+    RAG_CHAT_HAIKU_PROMPT,
+    QUESTION_GEN_PROMPT,
+)
+
+from llama_index.core import Settings, VectorStoreIndex
+
+from llama_index.embeddings.openai import OpenAIEmbedding
+from llama_index.llms.anthropic import Anthropic
+from llama_index.llms.openai import OpenAI
+from llama_index.vector_stores.chroma import ChromaVectorStore
+from llama_index.core.postprocessor import MetadataReplacementPostProcessor
+from llama_index.postprocessor.colbert_rerank import ColbertRerank
+from llama_index.core.tools import QueryEngineTool, ToolMetadata
+from llama_index.core.query_engine import SubQuestionQueryEngine
+from llama_index.core import get_response_synthesizer
+
+from engine.const import LAW_DESCRIPTIONS_DICT
+
+# global default
+OPENAI_API_KEY = st.secrets['OPENAI_API_KEY']
+ANTHROPIC_API_KEY = st.secrets['ANTHROPIC_API_KEY']
+CHROMA_HOST = st.secrets['CHROMA_HOST']
+
+
+Settings.embed_model = OpenAIEmbedding(
+    model="text-embedding-3-large",
+    api_key=OPENAI_API_KEY,
+)
+# Settings.llm = Anthropic(
+#     model="claude-3-haiku-20240307", api_key=ANTHROPIC_API_KEY, max_tokens=4096
+# )
+
+# gpt-4o,
+Settings.llm = OpenAI(
+    model="gpt-4o", api_key=OPENAI_API_KEY
+)
+
+
+@st.cache_resource
+def get_sub_question_query_engine(
+    list_of_collections: List[str],
+    stream_response: bool = Field(
+        default=False, description="Param for frontend, by default is False"
+    ),
+):
+    """Builds a sub question query engine for law"""
+    # logger = logging.getLogger("uvicorn")
+    # logger.info("Connecting to Chroma DB...")
+    print("Connecting to Chroma DB...")
+    print("List of collections: ", list_of_collections)
+    remote_db = chromadb.HttpClient(host=CHROMA_HOST, port=8000)
+    # law_table_names = remote_db.list_collections()
+    # logger.info("Connected.")
+
+    colbert_reranker = ColbertRerank(
+        top_n=5,
+        model="colbert-ir/colbertv2.0",
+        tokenizer="colbert-ir/colbertv2.0",
+        keep_retrieval_score=False,
+    )
+
+    # logger.info("Building indexes.")
+    query_tools = []
+    for count, law_table in enumerate(list_of_collections):
+        chroma_collection = remote_db.get_or_create_collection(law_table)
+        vector_store = ChromaVectorStore(chroma_collection=chroma_collection)
+
+        index = VectorStoreIndex.from_vector_store(vector_store)
+
+        query_engine = index.as_query_engine(
+            similarity_top_k=10,
+            text_qa_template=RAG_CHAT_HAIKU_PROMPT,
+            node_postprocessors=[
+                MetadataReplacementPostProcessor(target_metadata_key="window"),
+                colbert_reranker,
+            ],
+        )
+
+        # Named tool with int but desc uses collection name.
+        # law_summary = f"Useful for any questions related to {law_table} law."
+        law_summary = LAW_DESCRIPTIONS_DICT.get(
+            law_table, f"Useful for any questions related to {law_table} law."
+        )
+        query_tool = QueryEngineTool(
+            query_engine=query_engine,
+            metadata=ToolMetadata(
+                name=f"tool_{count}",
+                description=law_summary,
+            ),
+        )
+        query_tools.append(query_tool)
+
+    synth = get_response_synthesizer(streaming=stream_response)
+    sub_query_engine = SubQuestionQueryEngine.from_defaults(
+        query_engine_tools=query_tools,
+        llm=Settings.llm,
+        response_synthesizer=synth,
+        verbose=True,
+        use_async=True,
+    )
+    # logger.info("Success.")
+
+    sub_query_engine.update_prompts(
+        {
+            "response_synthesizer:text_qa_template": SUB_QUESTION_TEXT_QA_HAIKU_PROMPT,
+            # "question_gen:question_gen_prompt": QUESTION_GEN_PROMPT,
+        }
+    )
+
+    return sub_query_engine
