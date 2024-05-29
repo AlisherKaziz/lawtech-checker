@@ -38,12 +38,12 @@ Settings.embed_model = OpenAIEmbedding(
     api_key=OPENAI_API_KEY,
 )
 # Settings.llm = Anthropic(
-#     model="claude-3-haiku-20240307", api_key=ANTHROPIC_API_KEY, max_tokens=4096
+#     model="claude-3-opus-20240229", api_key=ANTHROPIC_API_KEY, max_tokens=4096
 # )
 
 # gpt-4o,
 Settings.llm = OpenAI(
-    model="gpt-4o", api_key=OPENAI_API_KEY
+    model="gpt-4o", api_key=OPENAI_API_KEY, temperature = 0.1
 )
 
 
@@ -114,7 +114,7 @@ def get_sub_question_query_engine(
     sub_query_engine.update_prompts(
         {
             "response_synthesizer:text_qa_template": SUB_QUESTION_TEXT_QA_HAIKU_PROMPT,
-            # "question_gen:question_gen_prompt": QUESTION_GEN_PROMPT,
+            "question_gen:question_gen_prompt": QUESTION_GEN_PROMPT,
         }
     )
 
