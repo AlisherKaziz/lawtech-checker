@@ -19,7 +19,8 @@ from llama_index.core import ChatPromptTemplate
 from llama_index.core.llms import ChatMessage
 from llama_index.llms.anthropic import Anthropic
 # from llama_index.llms.openai import OpenAI
-import openai
+# import openai
+from langfuse.openai import openai
 import pandas as pd
 import ast
 import numpy as np
@@ -616,7 +617,9 @@ def answer_issue(issue, result):
             {"role": "system", "content": "You are an expert legal assistant tasked with giving a competent answer to user's legal issue based on Kazakhstan's laws. You are also provided with a category and outcome probabilities of the issue , that you will have to include in your response. All outputs must be in Russian language"},
             {"role": "user", "content": f"Here is the issue , the category , granting probability and denying probability: \n------\n{issue}\n------\n{category}\n------\n{fully_granted_prob}\n------\n{denied_prob}\n------\n"},
         ],
-        stream=True
+        stream=True,
+        name="lawsuit-chat",
+        session_id="lawsuit-chat",
     )
 
     for chunk in response:
