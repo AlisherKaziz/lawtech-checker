@@ -106,6 +106,15 @@ if st.session_state["analyze_button"] and st.session_state["lawsuit"] != "":
     st.table(st.session_state["res_category_prob"].round(decimals=2))
 
     st.divider()
+    st.subheader("Ответ ИИ по вашему делу")
+
+    if st.session_state["ai_response"] is None:
+        st.session_state["ai_response"] = st.write_stream(answer_issue(
+            st.session_state["lawsuit"], st.session_state["res_category_prob"]))
+    else:
+        st.write(st.session_state["ai_response"])
+
+    st.divider()
     st.subheader("Список похожих случаев")
     # badge_list_cases = []
     st.session_state["list_cases"] = []
@@ -125,14 +134,6 @@ if st.session_state["analyze_button"] and st.session_state["lawsuit"] != "":
     # print(st.session_state["selected_option"])
     display_pdf_view(st.session_state["selected_option"])
 
-    st.divider()
-    st.subheader("Ответ ИИ по вашему делу")
-
-    if st.session_state["ai_response"] is None:
-        st.session_state["ai_response"] = st.write_stream(answer_issue(
-            st.session_state["lawsuit"], st.session_state["res_category_prob"]))
-    else:
-        st.write(st.session_state["ai_response"])
     # col1, col2, col7 = st.columns([1, 1, 1])
     # with col1:
     #     ui.metric_card(title="Вероятность полного одобрения",
