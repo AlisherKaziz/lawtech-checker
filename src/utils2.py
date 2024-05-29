@@ -25,6 +25,7 @@ import pandas as pd
 import ast
 import numpy as np
 from streamlit_pdf_viewer import pdf_viewer
+from src.const_var import LAWSUIT_DOC_NAME_FILES
 
 
 ANTHROPIC_API_KEY = st.secrets["ANTHROPIC_API_KEY"]
@@ -517,8 +518,8 @@ def get_readability_scores(cleaned_text):
 
 def display_pdf_view(pdf_path):
     if pdf_path is not None:
-        filepath = f"data/lawsuits/{pdf_path}"
-        pdf_viewer(input=filepath, width=700, height=800)
+        filepath = f"data/pdf_reshen/{LAWSUIT_DOC_NAME_FILES[pdf_path.replace('.pdf', '')]}.pdf"
+        pdf_viewer(input=filepath, height=800)
 
 
 @st.cache_data
@@ -561,7 +562,9 @@ def lawsuit_category_prob(input):
 
     result_rag = program(issue=input, categs=categories)
     # print(result_rag)
-    file_path = 'src/static/lawsuits.csv'
+
+    # file_path = 'src/static/lawsuits.csv'
+    file_path = 'src/static/updated_lawsuits.csv'
 
     df = pd.read_csv(file_path)
     df['category'] = df['category'].str.strip()
