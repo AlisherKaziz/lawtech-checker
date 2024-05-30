@@ -164,3 +164,4 @@ cython_debug/
 .DS_Store
 .streamlit/secrets.toml
 data/pdf_reshen
+data/uploaded_files/*

@@ -1,12 +1,11 @@
 """Index and engines generation functions."""
 
-import logging
 import os
 from typing import List
 from pydantic import Field
 import streamlit as st
 import chromadb
-
+import json
 from engine.prompts import (
     SUB_QUESTION_TEXT_QA_HAIKU_PROMPT,
     RAG_CHAT_HAIKU_PROMPT,
@@ -25,7 +24,26 @@ from llama_index.core.tools import QueryEngineTool, ToolMetadata
 from llama_index.core.query_engine import SubQuestionQueryEngine
 from llama_index.core import get_response_synthesizer
 
-from engine.const import LAW_DESCRIPTIONS_DICT
+# from engine.const import LAW_DESCRIPTIONS_DICT
+
+
+def load_dicts():
+    # Specify the file path
+    file_path_dict = "src/static/law_dicts.json"
+
+    # Load the dictionaries from the JSON file
+    with open(file_path_dict, "r", encoding="utf-8") as file:
+        data_dict_map = json.load(file)
+
+    # Extract the individual dictionaries
+    LAW_DESCRIPTIONS_DICT = data_dict_map["LAW_DESCRIPTIONS_DICT"]
+    LAW_NAMES_DICT = data_dict_map["LAW_NAMES_DICT"]
+
+    return LAW_DESCRIPTIONS_DICT, LAW_NAMES_DICT
+
+
+# Extract the individual dictionaries
+LAW_DESCRIPTIONS_DICT, LAW_NAMES_DICT = load_dicts()
 
 # global default
 OPENAI_API_KEY = st.secrets['OPENAI_API_KEY']
@@ -43,7 +61,7 @@ Settings.embed_model = OpenAIEmbedding(
 
 # gpt-4o,
 Settings.llm = OpenAI(
-    model="gpt-4o", api_key=OPENAI_API_KEY, temperature = 0.1
+    model="gpt-4o", api_key=OPENAI_API_KEY, temperature=0.1
 )
 
 

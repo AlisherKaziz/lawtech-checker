@@ -1,14 +1,9 @@
-import re
 from io import StringIO
 import streamlit as st
 from annotated_text import annotated_text
 # import fitz
 from src import remove_errors_from_patterns, find_footnotes, check_main_rules, correct_incorrectly_spaced_dates, find_incorrectly_spaced_dates, check_paragraphs_not_start_with_symbols, check_headers, check_paragraphs_start, check_article_numbering, find_incorrect_dates, highlight_errors, remove_footnotes, display_errors_with_streamlit, display_title_check_res, init_language_tool, get_sents, check_grammar_errors, create_dataframe, check_modal_expressions, check_ambigious_expressions, highlight_errors2, set_sent_length_threshold, check_long_sents, get_readability_scores, find_legal_terms, cross_valid
 from docx import Document
-from st_aggrid import AgGrid, ColumnsAutoSizeMode
-import spacy
-from spacy.matcher import Matcher
-import pandas as pd
 import streamlit_shadcn_ui as ui
 
 
