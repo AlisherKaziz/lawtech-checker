@@ -8,7 +8,8 @@
         "on_judicial_practice_in_private_prosecution_cases_cleaned": "Содержит детали практики привлечения к уголовной ответственности в порядке частного обвинения",
         "Project_of_new_law_cleaned": "Проект нового закона о государственных закупках",
         "About_public_procurement_cleaned": "Закон о государственных закупках, устанавливает порядок проведения государственных закупок",
-        "Constitution_of_the_Republic_of_Kazakhstan_cleaned": "Конституция Республики Казахстан, основной закон государства, устанавливает основы конституционного строя и права и обязанности граждан"
+        "Constitution_of_the_Republic_of_Kazakhstan_cleaned": "Конституция Республики Казахстан, основной закон государства, устанавливает основы конституционного строя и права и обязанности граждан",
+        "domestic_violence_prevention_law": "Закон который определяет меры профилактики бытового насилия, порядок их применения государственными органами и порядок защиты потерпевших от бытового насилия"
     },
     "LAW_NAMES_DICT": {
         "Criminal_Code_of_the_Republic_of_Kazakhstan_cleaned": "Уголовный кодекс Республики Казахстан",
@@ -18,6 +19,7 @@
         "Brought_to_adm_responsibility_for_2023_year_cleaned": "Административная статистика за 2023 год",
         "Project_of_new_law_cleaned": "Проект нового закона о государственных закупках",
         "About_public_procurement_cleaned": "Закон о государственных закупках",
-        "Constitution_of_the_Republic_of_Kazakhstan_cleaned": "Конституция Республики Казахстан"
+        "Constitution_of_the_Republic_of_Kazakhstan_cleaned": "Конституция Республики Казахстан",
+        "domestic_violence_prevention_law": "Закон о профилактике бытового насилия"
     }
 }

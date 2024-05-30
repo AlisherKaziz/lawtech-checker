@@ -72,13 +72,13 @@ if st.session_state["uploaded_file"] is not None:
     col21, col22 = st.columns(2)
     with col21:
         st.session_state["collection_name"] = st.text_input(
-            "Имя коллекции", placeholder="Например: Constitution_of_the_Republic_of_Kazakhstan", help="Имя коллекции должно быть уникальным, без пробелов и спецсимволов, на латинице и разделять слова нижним подчеркиванием")
+            "Имя коллекции (eng)", placeholder="Например: Constitution_of_the_Republic_of_Kazakhstan", help="Имя коллекции должно быть уникальным, без пробелов и спецсимволов, на латинице и разделять слова нижним подчеркиванием")
     with col22:
         st.session_state["law_name"] = st.text_input(
-            "Имя документа", placeholder="Например: Конституция Республики Казахстан", help="Имя документа должно быть уникальным, можно использовать пробелы и спецсимволы, на кириллице")
+            "Имя документа (ru)", placeholder="Например: Конституция Республики Казахстан", help="Имя документа должно быть уникальным, можно использовать пробелы и спецсимволы, на кириллице")
 
     st.session_state["law_description"] = st.text_area(
-        "Описание документа", placeholder="Опишите документ максимально подробно и одним предложением", help="Описание документа поможет вам в дальнейшем быстро находить его в базе знаний")
+        "Описание документа (ru)", placeholder="Опишите документ максимально подробно и одним предложением", help="Описание документа поможет вам в дальнейшем быстро находить его в базе знаний")
 
     if len(st.session_state["collection_name"]) > 0 and len(st.session_state["law_name"]) > 0 and len(st.session_state["law_description"]) > 0:
         upload_button = st.button(
