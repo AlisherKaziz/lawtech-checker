@@ -12,11 +12,11 @@ LAW_DESCRIPTIONS_DICT = {
 
 LAW_NAMES_DICT = {
     "Criminal_Code_of_the_Republic_of_Kazakhstan_cleaned": "Уголовный кодекс Республики Казахстан",
-    "Involved_in_criminal_responsibility_for_2023_year_cleaned": "Cтатистика начала досудебных расследований и решений по ним за 2023 год",
+    "Involved_in_criminal_responsibility_for_2023_year_cleaned": "Уголовная статистика за 2023 год",
     "about_administrative_offenses_cleaned": "Об административных правонарушениях",
     "about_online_platforms_and_online_advertising_cleaned": "Закон о работе онлайн-платформ и блогеров",
-    "Brought_to_adm_responsibility_for_2023_year_cleaned": "Cтатистика привлечения к административной ответственности за 2023 год",
-    "on_judicial_practice_in_private_prosecution_cases_cleaned": "Практика привлечения к уголовной ответственности в порядке частного обвинения",
+    "Brought_to_adm_responsibility_for_2023_year_cleaned": "Административная статистика за 2023 год",
+    # "on_judicial_practice_in_private_prosecution_cases_cleaned": "Практика привлечения к уголовной ответственности в порядке частного обвинения",
     "Project_of_new_law_cleaned": "Проект нового закона о государственных закупках",
     "About_public_procurement_cleaned": "Закон о государственных закупках",
     "Constitution_of_the_Republic_of_Kazakhstan_cleaned": "Конституция Республики Казахстан",
