@@ -290,45 +290,63 @@ if (
 
     with tab1:
         st.header("Грамматические и лексические ошибки ")
-        df = create_dataframe(st.session_state['grammar_errors_in_text'])
-        # AgGrid(df, key="grammar_errors", height=500, width=500)
-        st.dataframe(df, use_container_width=True, hide_index=True)
-        # print(df.shape)
+        if (len(st.session_state["grammar_errors_in_text"]) > 0):
+            df = create_dataframe(st.session_state['grammar_errors_in_text'])
+            # AgGrid(df, key="grammar_errors", height=500, width=500)
+            st.dataframe(df, use_container_width=True, hide_index=True)
+            # print(df.shape)
+        else:
+            st.info("Ошибок не найдено!")
     with tab2:
         st.header("Контроль единства стиля и структуры ")
-        display_errors_with_streamlit(st.session_state["errors_in_text"])
+        if (len(st.session_state["errors_in_text"]) > 0):
+            display_errors_with_streamlit(st.session_state["errors_in_text"])
+        else:
+            st.info("Ошибок не найдено!")
     with tab6:
         st.header("Кросс-валидация терминов")
-        df_cross_valid_terms = create_dataframe(
-            st.session_state["cross_valid_terms"])
-        n_columns = {
-            'context_diff': 'Вывод/Объяснения',
-            'error_found': 'Результат',
-            'sent': 'Предложение',
-            'term': 'Термин'
-        }
-        df_cross_valid_terms = df_cross_valid_terms.rename(columns=n_columns)
-        df_cross_valid_terms = df_cross_valid_terms[df_cross_valid_terms['Результат'] == True]
-        df_cross_valid_terms = df_cross_valid_terms[[
-            'Предложение', 'Термин', 'Вывод/Объяснения']]
-        st.dataframe(df_cross_valid_terms, use_container_width=True)
-        # AgGrid(df_cross_valid_terms, key="cross_validation",
-        #        height=500, width=500, columns_auto_size_mode=ColumnsAutoSizeMode.FIT_CONTENTS)
+        if (len(st.session_state["cross_valid_terms"]) > 0):
+            df_cross_valid_terms = create_dataframe(
+                st.session_state["cross_valid_terms"])
+            n_columns = {
+                'context_diff': 'Вывод/Объяснения',
+                'error_found': 'Результат',
+                'sent': 'Предложение',
+                'term': 'Термин'
+            }
+            df_cross_valid_terms = df_cross_valid_terms.rename(columns=n_columns)
+            df_cross_valid_terms = df_cross_valid_terms[df_cross_valid_terms['Результат'] == True]
+            df_cross_valid_terms = df_cross_valid_terms[[
+                'Предложение', 'Термин', 'Вывод/Объяснения']]
+            st.dataframe(df_cross_valid_terms, use_container_width=True)
+            # AgGrid(df_cross_valid_terms, key="cross_validation",
+            #        height=500, width=500, columns_auto_size_mode=ColumnsAutoSizeMode.FIT_CONTENTS)
+        else:
+            st.info("Ошибок не найдено!")
     with tab3:
         st.header("Модальные конструкции и выражения ")
-        df_modal = create_dataframe(st.session_state["modal_errors"])
-        value_counts = df_modal['error_type'].value_counts()
-        st.bar_chart(value_counts)
+        if (len(st.session_state["modal_errors"]) > 0):
+            df_modal = create_dataframe(st.session_state["modal_errors"])
+            value_counts = df_modal['error_type'].value_counts()
+            st.bar_chart(value_counts)
+        else:
+            st.info("Ошибок не найдено!")
     with tab4:
         st.header("Неоднозначные фразы и выражения ")
-        df_ambg = create_dataframe(st.session_state["ambg_errors"])
-        value_counts = df_ambg['error_type'].value_counts()
-        st.bar_chart(value_counts)
+        if (len(st.session_state["ambg_errors"]) > 0):
+            df_ambg = create_dataframe(st.session_state["ambg_errors"])
+            value_counts = df_ambg['error_type'].value_counts()
+            st.bar_chart(value_counts)
+        else:
+            st.info("Ошибок не найдено!")
     with tab5:
         st.header("Чрезмерно длинные предложения")
-        df_long_sents = create_dataframe(st.session_state["long_sents_errors"])
-        # AgGrid(df_long_sents, key="long_sents", height=500, width=500)
-        st.dataframe(df_long_sents, use_container_width=True, hide_index=True)
+        if (len(st.session_state["long_sents_errors"]) > 0):
+            df_long_sents = create_dataframe(st.session_state["long_sents_errors"])
+            # AgGrid(df_long_sents, key="long_sents", height=500, width=500)
+            st.dataframe(df_long_sents, use_container_width=True, hide_index=True)
+        else:
+            st.info("Ошибок не найдено!")
     # st.json(st.session_state["errors_in_text"])
 
     # if st.session_state["title_check_res"] != "":
@@ -343,6 +361,7 @@ if (
     #     # st.text_area("Входной текст",
     #     #              value=st.session_state["input_text"], height=400)
     # with col2:
+    st.divider()
     st.subheader("Результат")
     # st.write(st.session_state['output_text'])
     annotated_text(*st.session_state["output_text_with_errors"])
