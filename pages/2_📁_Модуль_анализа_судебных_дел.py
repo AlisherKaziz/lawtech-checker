@@ -109,19 +109,22 @@ if st.session_state["analyze_button"] and st.session_state["lawsuit"] != "":
     st.session_state["list_cases"] = []
 
     # st.session_state["list_cases"] = st.session_state["similar_cases"][0]
-
-    for case in st.session_state["similar_cases"][0]:
-        st.session_state["list_cases"].append((str(case) + '.pdf'))
+    if len(st.session_state["similar_cases"]) > 0:
+        for case in st.session_state["similar_cases"][0]:
+            st.session_state["list_cases"].append((str(case) + '.pdf'))
 
     # ui.badges(badge_list=badge_list_cases,
     #           class_name="flex gap-2", key="badges1")
 
     # on_change=on_select(st.session_state["selected_option"])
 
-    st.session_state["selected_option"] = st.selectbox(
-        "Список похожих дел:", st.session_state["list_cases"], index=None, placeholder="Выберите документ дела", format_func=lambda x: f"Дело №{x.split('.')[0]}")
-    # print(st.session_state["selected_option"])
-    display_pdf_view(st.session_state["selected_option"])
+    if len(st.session_state["list_cases"]) > 0:
+        st.session_state["selected_option"] = st.selectbox(
+            "Список похожих дел:", st.session_state["list_cases"], index=None, placeholder="Выберите документ дела", format_func=lambda x: f"Дело №{x.split('.')[0]}")
+        # print(st.session_state["selected_option"])
+        display_pdf_view(st.session_state["selected_option"])
+    else:
+        st.info("Похожих дел не обнаружено!")
 
     # col1, col2, col7 = st.columns([1, 1, 1])
     # with col1:
