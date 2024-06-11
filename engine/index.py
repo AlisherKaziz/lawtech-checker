@@ -1,6 +1,8 @@
 """Index and engines generation functions."""
 
 import os
+import re 
+import requests
 from typing import List
 from pydantic import Field
 import streamlit as st
@@ -10,12 +12,14 @@ from engine.prompts import (
     SUB_QUESTION_TEXT_QA_HAIKU_PROMPT,
     RAG_CHAT_HAIKU_PROMPT,
     QUESTION_GEN_PROMPT,
+    TAGGING_PROGRAM_PROMPT,
 )
 
 from llama_index.core import Settings, VectorStoreIndex
 
 from llama_index.embeddings.openai import OpenAIEmbedding
-from llama_index.llms.anthropic import Anthropic
+from llama_index.program.openai import OpenAIPydanticProgram
+# from llama_index.llms.anthropic import Anthropic
 from llama_index.llms.openai import OpenAI
 from llama_index.vector_stores.chroma import ChromaVectorStore
 from llama_index.core.postprocessor import MetadataReplacementPostProcessor
@@ -23,6 +27,8 @@ from llama_index.postprocessor.colbert_rerank import ColbertRerank
 from llama_index.core.tools import QueryEngineTool, ToolMetadata
 from llama_index.core.query_engine import SubQuestionQueryEngine
 from llama_index.core import get_response_synthesizer
+
+from engine.models import LawMetadata
 
 # from engine.const import LAW_DESCRIPTIONS_DICT
 
@@ -40,6 +46,13 @@ def load_dicts():
     LAW_NAMES_DICT = data_dict_map["LAW_NAMES_DICT"]
 
     return LAW_DESCRIPTIONS_DICT, LAW_NAMES_DICT
+
+
+def split_articles(text):
+    pattern = r'(### Статья \d+.*?)(?=\n### Статья \d+|$)'
+    articles = re.findall(pattern, text, re.DOTALL)
+    
+    return articles
 
 
 # Extract the individual dictionaries
@@ -137,3 +150,33 @@ def get_sub_question_query_engine(
     )
 
     return sub_query_engine
+
+
+def get_tagging_program(input_law_link: str):
+    """
+    function gets a link to adilet.zan.kz as an input and passes it to llm program in markdown 
+    """
+
+    # using jina.ai to transform url link into markdown text
+    input_law = requests.get(url=f"https://r.jina.ai/{input_law_link}", timeout=30)
+    # Run the function and print each article
+    articles = split_articles(input_law.text)
+
+    program = OpenAIPydanticProgram.from_defaults(
+        output_cls=LawMetadata,
+        llm=Settings.llm,
+        prompt=TAGGING_PROGRAM_PROMPT,
+        # verbose=True,
+    )
+
+    results = []
+    bad_results = []
+    for doc in articles:
+        try: 
+            tagged_doc = program(law_text_content=doc).dict()
+            results.append(tagged_doc)
+        except Exception as e:
+            print(f"error{e}")
+            bad_results.append(tagged_doc)
+    
+    return results
