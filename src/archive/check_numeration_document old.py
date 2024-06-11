@@ -9,7 +9,7 @@ def extract_text_from_docx(docx_file):
     full_text = []
     for para in doc.paragraphs:
         full_text.append(para.text)
-    return '\n'.join(full_text)
+    return "\n".join(full_text)
 
 
 def remove_footnotes(text):
@@ -27,32 +27,37 @@ def remove_footnotes(text):
 
 
 def segment_pdf_text_across_pages(full_text):
-    chapter_pattern = re.compile(
-        r'(Глава \d+\..*?)(?=Глава \d+\.|$)', re.DOTALL)
+    chapter_pattern = re.compile(r"(Глава \d+\..*?)(?=Глава \d+\.|$)", re.DOTALL)
     article_pattern = re.compile(
-        r'(Статья \d+(?:-\d+)?\..*?)(?=Статья \d+(?:-\d+)?\.|$)', re.DOTALL)
+        r"(Статья \d+(?:-\d+)?\..*?)(?=Статья \d+(?:-\d+)?\.|$)", re.DOTALL
+    )
 
-    chapters = [{'title': m.group(1).split('\n', 1)[0], 'content': m.group(
-        1)} for m in chapter_pattern.finditer(full_text)]
-    articles = [{'title': m.group(1).split('\n', 1)[0], 'content': m.group(
-        1)} for m in article_pattern.finditer(full_text)]
+    chapters = [
+        {"title": m.group(1).split("\n", 1)[0], "content": m.group(1)}
+        for m in chapter_pattern.finditer(full_text)
+    ]
+    articles = [
+        {"title": m.group(1).split("\n", 1)[0], "content": m.group(1)}
+        for m in article_pattern.finditer(full_text)
+    ]
 
     return chapters, articles
+
 
 # проверка пунктуации глав
 
 
 def check_chapter_punctuation(chapters):
     pattern = re.compile(r"^Глава\s[0-9]{1,2}\.\s.*")
-    error_type = ''
+    error_type = ""
     for i in range(len(chapters)):
-        match = re.match(pattern, chapters[i]['title'])
+        match = re.match(pattern, chapters[i]["title"])
         if not match:
             print(f"error at {chapters[i]['title']}")
-            error_type = 'Пунктуация названия глав нарушена'
+            error_type = "Пунктуация названия глав нарушена"
             error = {
                 "error_type": error_type,
-                "error_text": chapters[i]['title'],
+                "error_text": chapters[i]["title"],
                 "start": -1,
                 "end": -1,
             }
@@ -63,13 +68,13 @@ def check_chapter_punctuation(chapters):
 def check_article_punctuation(articles):
     pattern = re.compile(r"^Статья\s[0-9]{1,3}\-{0,1}[0-9]{0,2}\..*")
     for i in range(len(articles)):
-        match = re.findall(pattern, articles[i]['title'])
+        match = re.findall(pattern, articles[i]["title"])
         if len(match) == 0:
             print(f"error at {articles[i]['title']}")
-            error_type = 'Пунктуация названия статей нарушена'
+            error_type = "Пунктуация названия статей нарушена"
             error = {
                 "error_type": error_type,
-                "error_text": articles[i]['title'],
+                "error_text": articles[i]["title"],
                 "start": -1,
                 "end": -1,
             }
@@ -83,12 +88,12 @@ def check_numeration_chapter(chapters):
 
     for i in range(len(chapters)):
         try:
-            expression = re.compile(r'[0-9]{1,2}\-{0,1}[0-9]{0,2}')
-            expression1 = re.compile(r'[0-9]{1}\-{0,1}[0-9]{0,2}')
-            expression2 = re.compile(r'[0-9]{2}\-{0,1}[0-9]{0,2}')
-            match = re.findall(expression, chapters[i]['title'][6:8])
-            match1 = re.findall(expression1, chapters[i]['title'][6:8])
-            match2 = re.findall(expression2, chapters[i]['title'][6:8])
+            expression = re.compile(r"[0-9]{1,2}\-{0,1}[0-9]{0,2}")
+            expression1 = re.compile(r"[0-9]{1}\-{0,1}[0-9]{0,2}")
+            expression2 = re.compile(r"[0-9]{2}\-{0,1}[0-9]{0,2}")
+            match = re.findall(expression, chapters[i]["title"][6:8])
+            match1 = re.findall(expression1, chapters[i]["title"][6:8])
+            match2 = re.findall(expression2, chapters[i]["title"][6:8])
             if len(match[0]) > 2:
                 if len(match2) > 0:
                     num = int(match[0][:2])
@@ -106,10 +111,10 @@ def check_numeration_chapter(chapters):
         if is_special:
             if num != last_num:
                 print(f"error at {chapters[i]['title']}")
-                error_type = 'Нарушена нумерация глав'
+                error_type = "Нарушена нумерация глав"
                 error = {
                     "error_type": error_type,
-                    "error_text": chapters[i]['title'],
+                    "error_text": chapters[i]["title"],
                     "start": -1,
                     "end": -1,
                 }
@@ -118,10 +123,10 @@ def check_numeration_chapter(chapters):
         else:
             if num != last_num + 1:
                 print(f"error at {chapters[i]['title']}")
-                error_type = 'Нарушена нумерация глав'
+                error_type = "Нарушена нумерация глав"
                 error = {
                     "error_type": error_type,
-                    "error_text": chapters[i]['title'],
+                    "error_text": chapters[i]["title"],
                     "start": -1,
                     "end": -1,
                 }
@@ -140,12 +145,12 @@ def check_numeration_article(articles):
 
     for i in range(len(articles)):
         try:
-            expression = re.compile(r'[0-9]{1,2}\-{0,1}[0-9]{0,2}')
-            expression1 = re.compile(r'[0-9]{1}\-{0,1}[0-9]{0,2}')
-            expression2 = re.compile(r'[0-9]{2}\-{0,1}[0-9]{0,2}')
-            match = re.findall(expression, articles[i]['title'][7:14])
-            match1 = re.findall(expression1, articles[i]['title'][7:14])
-            match2 = re.findall(expression2, articles[i]['title'][7:14])
+            expression = re.compile(r"[0-9]{1,2}\-{0,1}[0-9]{0,2}")
+            expression1 = re.compile(r"[0-9]{1}\-{0,1}[0-9]{0,2}")
+            expression2 = re.compile(r"[0-9]{2}\-{0,1}[0-9]{0,2}")
+            match = re.findall(expression, articles[i]["title"][7:14])
+            match1 = re.findall(expression1, articles[i]["title"][7:14])
+            match2 = re.findall(expression2, articles[i]["title"][7:14])
             if len(match[0]) > 2:
                 if len(match2) > 0:
                     num = int(match[0][:2])
@@ -163,10 +168,10 @@ def check_numeration_article(articles):
         if is_special:
             if num != last_num:
                 print(f"error at {articles[i]['title']}")
-                error_type = 'Нарушена нумерация статей'
+                error_type = "Нарушена нумерация статей"
                 error = {
                     "error_type": error_type,
-                    "error_text": articles[i]['title'],
+                    "error_text": articles[i]["title"],
                     "start": -1,
                     "end": -1,
                 }
@@ -175,10 +180,10 @@ def check_numeration_article(articles):
         else:
             if num != last_num + 1:
                 print(f"error at {articles[i]['title']}")
-                error_type = 'Нарушена нумерация статей'
+                error_type = "Нарушена нумерация статей"
                 error = {
                     "error_type": error_type,
-                    "error_text": articles[i]['title'],
+                    "error_text": articles[i]["title"],
                     "start": -1,
                     "end": -1,
                 }
@@ -194,17 +199,17 @@ def check_numeration_article(articles):
 
 
 def check_seq(articles, k):
-    pre_lines = articles[k]['content'].split('\n')
+    pre_lines = articles[k]["content"].split("\n")
 
     lines = [line.strip() for line in pre_lines if line.strip()]
 
-    pattern = re.compile(r'^[0-9]')
-    pattern1 = re.compile(r'^[0-9]+\)\s{1}')
-    pattern2 = re.compile(r'^[0-9]+\.\s')
-    pattern3 = re.compile(r'^[А-Яа-я]+')
-    pattern4 = re.compile(r'^[0-9]{1,2}\-{1}[0-9]{1,2}\.\s')
-    pattern5 = re.compile(r'^[0-9]{1,2}\-{1}[0-9]{1,2}\)')
-    pattern6 = re.compile(r'^[А-Я]+.+\:$')
+    pattern = re.compile(r"^[0-9]")
+    pattern1 = re.compile(r"^[0-9]+\)\s{1}")
+    pattern2 = re.compile(r"^[0-9]+\.\s")
+    pattern3 = re.compile(r"^[А-Яа-я]+")
+    pattern4 = re.compile(r"^[0-9]{1,2}\-{1}[0-9]{1,2}\.\s")
+    pattern5 = re.compile(r"^[0-9]{1,2}\-{1}[0-9]{1,2}\)")
+    pattern6 = re.compile(r"^[А-Я]+.+\:$")
 
     matches_pattern = []
     matches_pattern1 = []
@@ -242,10 +247,10 @@ def check_seq(articles, k):
 
             if match_found == False:
                 print(f"error at {articles[k]['title']} ")
-                error_type = 'Нарушена пунктуация подпункта/подпункта'
+                error_type = "Нарушена пунктуация подпункта/подпункта"
                 error = {
                     "error_type": error_type,
-                    "error_text": [articles[i]['title'], lines[i]],
+                    "error_text": [articles[i]["title"], lines[i]],
                     "start": -1,
                     "end": -1,
                 }
@@ -277,10 +282,10 @@ def check_seq(articles, k):
                     match_found = True
             if match_found == False:
                 print(f"error at {articles[k]['title']} ")
-                error_type = 'Нарушена пунктуация подпункта/подпункта'
+                error_type = "Нарушена пунктуация подпункта/подпункта"
                 error = {
                     "error_type": error_type,
-                    "error_text": [articles[i]['title'], lines[i]],
+                    "error_text": [articles[i]["title"], lines[i]],
                     "start": -1,
                     "end": -1,
                 }
@@ -291,17 +296,16 @@ def check_seq(articles, k):
     lines = lines[1:]
     return lines, matches_pattern5, matches_pattern4, matches_pattern, no_num_matches
 
+
 # Выводит все индексы частей и подпунктов в список
 
 
 def create_indices(articles, ind):
-    pattern3 = re.compile(r'^[^А-Яа-я]+')
-    expression = re.compile(r'^[А-Я]+.+\:$')
-    pattern = re.compile(r'^[0-9]{1,2}\-{0,1}[0-9]{0,2}[\.\)]{1}')
-    lines, matches5, matches4, matches1, no_num_matches = check_seq(
-        articles, ind)
-    lines = [line for line in lines if pattern3.match(
-        line) or expression.match(line)]
+    pattern3 = re.compile(r"^[^А-Яа-я]+")
+    expression = re.compile(r"^[А-Я]+.+\:$")
+    pattern = re.compile(r"^[0-9]{1,2}\-{0,1}[0-9]{0,2}[\.\)]{1}")
+    lines, matches5, matches4, matches1, no_num_matches = check_seq(articles, ind)
+    lines = [line for line in lines if pattern3.match(line) or expression.match(line)]
     indices = []
     for line in lines:
         match = pattern.match(line)
@@ -315,7 +319,7 @@ def create_indices(articles, ind):
 
 
 def is_ordered(lst):
-    filtered_lst = [item for item in lst if '-' not in item]
+    filtered_lst = [item for item in lst if "-" not in item]
     return filtered_lst == [f"{i})" for i in range(1, len(filtered_lst) + 1)]
 
 
@@ -325,9 +329,9 @@ def check_numeration_paragraph(indices_dict, key1):
 
     for i in range(len(indices_dict[key1])):
         try:
-            expression = re.compile(r'[0-9]{1,2}\-{0,1}[0-9]{0,2}')
-            expression1 = re.compile(r'[0-9]{1}\-{0,1}[0-9]{0,2}')
-            expression2 = re.compile(r'[0-9]{2}\-{0,1}[0-9]{0,2}')
+            expression = re.compile(r"[0-9]{1,2}\-{0,1}[0-9]{0,2}")
+            expression1 = re.compile(r"[0-9]{1}\-{0,1}[0-9]{0,2}")
+            expression2 = re.compile(r"[0-9]{2}\-{0,1}[0-9]{0,2}")
             match = re.findall(expression, indices_dict[key1][i][:4])
             match1 = re.findall(expression1, indices_dict[key1][i][:4])
             match2 = re.findall(expression2, indices_dict[key1][i][:4])
@@ -350,7 +354,7 @@ def check_numeration_paragraph(indices_dict, key1):
         if is_special:
             if num != last_num:
                 print(f"error at paragraph number {num}")
-                error_type = 'Нарушена нумерация подпункта'
+                error_type = "Нарушена нумерация подпункта"
                 error = {
                     "error_type": error_type,
                     "error_text": indices_dict[key1][i],
@@ -362,7 +366,7 @@ def check_numeration_paragraph(indices_dict, key1):
         else:
             if num != last_num + 1:
                 print(f"error at paragraph number {num}")
-                error_type = 'Нарушена нумерация подпункта'
+                error_type = "Нарушена нумерация подпункта"
                 error = {
                     "error_type": error_type,
                     "error_text": indices_dict[key1][i],
@@ -386,9 +390,9 @@ def check_numeration_punkt(matches_pattern):
 
     for i in range(len(matches_pattern)):
         try:
-            expression = re.compile(r'[0-9]{1,2}\-{0,1}[0-9]{0,2}')
-            expression1 = re.compile(r'[0-9]{1}\-{0,1}[0-9]{0,2}')
-            expression2 = re.compile(r'[0-9]{2}\-{0,1}[0-9]{0,2}')
+            expression = re.compile(r"[0-9]{1,2}\-{0,1}[0-9]{0,2}")
+            expression1 = re.compile(r"[0-9]{1}\-{0,1}[0-9]{0,2}")
+            expression2 = re.compile(r"[0-9]{2}\-{0,1}[0-9]{0,2}")
             # expression3 = re.compile(r'^[А-Я]')
             match = re.findall(expression, matches_pattern[i][:2])
             match1 = re.findall(expression1, matches_pattern[i][:2])
@@ -413,7 +417,7 @@ def check_numeration_punkt(matches_pattern):
         if is_special:
             if num != last_num:
                 print(f"error at punkt number {num}")
-                error_type = 'Нарушена нумерация пункта'
+                error_type = "Нарушена нумерация пункта"
                 error = {
                     "error_type": error_type,
                     "error_text": matches_pattern[i],
@@ -426,7 +430,7 @@ def check_numeration_punkt(matches_pattern):
         else:
             if num != last_num + 1:
                 print(f"error at punkt number {num}")
-                error_type = 'Нарушена нумерация пункта'
+                error_type = "Нарушена нумерация пункта"
                 error = {
                     "error_type": error_type,
                     "error_text": matches_pattern[i],
@@ -450,22 +454,22 @@ def create_dict(indices):
     temp_list = []
 
     current_key = None
-    pattern = re.compile(r'^[А-Я]')
+    pattern = re.compile(r"^[А-Я]")
     for item in indices:
-        if item.endswith('.') or pattern.match(item):
+        if item.endswith(".") or pattern.match(item):
             if current_key is not None:
                 indices_dict[current_key] = temp_list
             temp_list = []
             current_key = item
-        elif item.endswith(')'):
+        elif item.endswith(")"):
             temp_list.append(item)
 
     if current_key is not None and temp_list:
         indices_dict[current_key] = temp_list
 
-    if indices[len(indices)-1].endswith('.'):
+    if indices[len(indices) - 1].endswith("."):
         temp_list = []
-        indices_dict[indices[len(indices)-1]] = temp_list
+        indices_dict[indices[len(indices) - 1]] = temp_list
 
     return indices_dict
 
@@ -475,10 +479,10 @@ def create_dict_unique_keys(indices):
     temp_list = []
     current_key = None
     key_counts = {}
-    pattern = re.compile(r'^[А-Я]')
+    pattern = re.compile(r"^[А-Я]")
 
     for item in indices:
-        if item.endswith('.') or pattern.match(item):
+        if item.endswith(".") or pattern.match(item):
             if item in key_counts:
                 key_counts[item] += 1
             else:
@@ -492,14 +496,14 @@ def create_dict_unique_keys(indices):
             temp_list = []
             current_key = unique_key
 
-        elif item.endswith(')'):
+        elif item.endswith(")"):
             temp_list.append(item)
 
     if current_key is not None and temp_list:
         indices_dict[current_key] = temp_list
 
     # Последний key должен иметь свои items , даже если они пустые
-    if indices[-1].endswith('.'):
+    if indices[-1].endswith("."):
         temp_list = []
         # проверка на уникальность key
         final_item = indices[-1]
@@ -514,11 +518,11 @@ def filter_complex_numeration(items):
     complex_numerated_items = []
 
     for item in items:
-        if '-' in item and item.split('-')[1].strip().rstrip(')').isdigit():
+        if "-" in item and item.split("-")[1].strip().rstrip(")").isdigit():
             complex_numerated_items.append(item)
 
     for item in items:
-        if '-' in item and item.split('-')[1].strip().rstrip('.').isdigit():
+        if "-" in item and item.split("-")[1].strip().rstrip(".").isdigit():
             complex_numerated_items.append(item)
 
     return complex_numerated_items
@@ -527,7 +531,7 @@ def filter_complex_numeration(items):
 def group_by_numeration(items):
     grouped_items = {}
     for item in items:
-        main_numeration = item.split('-')[0].strip()
+        main_numeration = item.split("-")[0].strip()
         if main_numeration not in grouped_items:
             grouped_items[main_numeration] = []
         grouped_items[main_numeration].append(item)
@@ -540,9 +544,9 @@ def check_sec_numeration_paragraph(items):
 
     for i in range(len(items)):
         try:
-            expression = re.compile(r'[0-9]{1,2}\-{0,1}[0-9]{0,2}')
-            expression1 = re.compile(r'[0-9]{1}\-{0,1}[0-9]{0,2}')
-            expression2 = re.compile(r'[0-9]{2}\-{0,1}[0-9]{0,2}')
+            expression = re.compile(r"[0-9]{1,2}\-{0,1}[0-9]{0,2}")
+            expression1 = re.compile(r"[0-9]{1}\-{0,1}[0-9]{0,2}")
+            expression2 = re.compile(r"[0-9]{2}\-{0,1}[0-9]{0,2}")
             match = re.findall(expression, items[i])
             match1 = re.findall(expression1, items[i])
             match2 = re.findall(expression2, items[i])
@@ -563,7 +567,7 @@ def check_sec_numeration_paragraph(items):
         if is_special:
             if num != last_num + 1:
                 print(f"error at paragraph number {num}")
-                error_type = 'Нарушена нумерация сложно-нумерированных подпунктов'
+                error_type = "Нарушена нумерация сложно-нумерированных подпунктов"
                 error = {
                     "error_type": error_type,
                     "error_text": items[i],
@@ -575,7 +579,7 @@ def check_sec_numeration_paragraph(items):
         else:
             if num != last_num + 1:
                 print(f"error at paragraph number {num}")
-                error_type = 'Нарушена нумерация сложно-нумерированных подпунктов'
+                error_type = "Нарушена нумерация сложно-нумерированных подпунктов"
                 error = {
                     "error_type": error_type,
                     "error_text": items[i],
@@ -596,9 +600,8 @@ def check_sec_numeration_paragraph(items):
 def main_check(articles):
     for i in range(len(articles)):
         try:
-            print(articles[i]['title'])
-            indices, matches5, matches4, matches1, lines = create_indices(
-                articles, i)
+            print(articles[i]["title"])
+            indices, matches5, matches4, matches1, lines = create_indices(articles, i)
 
             if len(indices) == 0:
                 continue
@@ -619,10 +622,10 @@ def main_check(articles):
                 is_ordered_result = is_ordered(indices)
                 if not is_ordered_result:
                     # print("Ошибка в нумерации подпунктов")
-                    error_type = 'Нарушена нумерация подпункта'
+                    error_type = "Нарушена нумерация подпункта"
                     error = {
                         "error_type": error_type,
-                        "error_text": [articles[i]['title'], indices],
+                        "error_text": [articles[i]["title"], indices],
                         "start": -1,
                         "end": -1,
                     }
@@ -639,10 +642,12 @@ def main_check(articles):
                 for key, values in indices_dict.items():
                     if values is not None:
                         complex_numerated_items = filter_complex_numeration(
-                            indices_dict[key])
+                            indices_dict[key]
+                        )
                         if len(complex_numerated_items) > 0:
                             grouped_num_items = group_by_numeration(
-                                complex_numerated_items)
+                                complex_numerated_items
+                            )
                             for item in grouped_num_items:
                                 if not check_sec_numeration_paragraph(item):
                                     # print("Ошибка в нумерации подпунктов")
@@ -657,10 +662,11 @@ def main_check(articles):
             # print(f"Unexpected error occurred: {e}")
             tb_str = traceback.format_exc()
             exception_errors.append(
-                f"{articles[i]['title']} : Unexpected error: {e} in article {i}\nTraceback: {tb_str}")
+                f"{articles[i]['title']} : Unexpected error: {e} in article {i}\nTraceback: {tb_str}"
+            )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     errors = []
     exception_errors = []
     docx_file = "../data/docx/Налоговый кодекс.docx"

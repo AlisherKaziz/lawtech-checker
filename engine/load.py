@@ -1,4 +1,5 @@
 """Load data functions."""
+
 import os
 from pathlib import Path
 from typing import Dict
@@ -15,9 +16,9 @@ from llama_index.vector_stores.chroma import ChromaVectorStore
 
 
 # global settings
-OPENAI_API_KEY = st.secrets['OPENAI_API_KEY']
-ANTHROPIC_API_KEY = st.secrets['ANTHROPIC_API_KEY']
-CHROMA_HOST = st.secrets['CHROMA_HOST']
+OPENAI_API_KEY = st.secrets["OPENAI_API_KEY"]
+ANTHROPIC_API_KEY = st.secrets["ANTHROPIC_API_KEY"]
+CHROMA_HOST = st.secrets["CHROMA_HOST"]
 
 # If somebody can come up with better solution, do it
 PROJECT_ROOT = Path(os.path.dirname(__file__)).parent
@@ -50,10 +51,10 @@ def build_index(file_path, collection_name: str) -> Dict:
         remote_db = chromadb.HttpClient(host=CHROMA_HOST, port=8000)
         chroma_collection = remote_db.get_or_create_collection(collection_name)
 
-        law_vector_store = ChromaVectorStore(
-            chroma_collection=chroma_collection)
+        law_vector_store = ChromaVectorStore(chroma_collection=chroma_collection)
         law_storage_context = StorageContext.from_defaults(
-            vector_store=law_vector_store)
+            vector_store=law_vector_store
+        )
 
         law_index = VectorStoreIndex(
             nodes,
@@ -96,8 +97,7 @@ def build_indexes_from_dir() -> Dict:
                 file.replace(".pdf", "") + "_cleaned"
             )
 
-            law_vector_store = ChromaVectorStore(
-                chroma_collection=chroma_collection)
+            law_vector_store = ChromaVectorStore(chroma_collection=chroma_collection)
             law_storage_context = StorageContext.from_defaults(
                 vector_store=law_vector_store
             )

@@ -196,9 +196,7 @@ TAGGING_PROGRAM_PROMPT = ChatPromptTemplate(
         ),
         ChatMessage(
             role="user",
-            content=(
-                "Law Text: \n" "------\n" "{law_text_content}\n" "------"
-            ),
+            content=("Law Text: \n" "------\n" "{law_text_content}\n" "------"),
         ),
     ]
 )

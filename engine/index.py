@@ -1,7 +1,7 @@
 """Index and engines generation functions."""
 
 import os
-import re 
+import re
 import requests
 from typing import List
 from pydantic import Field
@@ -19,6 +19,7 @@ from llama_index.core import Settings, VectorStoreIndex
 
 from llama_index.embeddings.openai import OpenAIEmbedding
 from llama_index.program.openai import OpenAIPydanticProgram
+
 # from llama_index.llms.anthropic import Anthropic
 from llama_index.llms.openai import OpenAI
 from llama_index.vector_stores.chroma import ChromaVectorStore
@@ -49,9 +50,9 @@ def load_dicts():
 
 
 def split_articles(text):
-    pattern = r'(### Статья \d+.*?)(?=\n### Статья \d+|$)'
+    pattern = r"(### Статья \d+.*?)(?=\n### Статья \d+|$)"
     articles = re.findall(pattern, text, re.DOTALL)
-    
+
     return articles
 
 
@@ -59,9 +60,9 @@ def split_articles(text):
 LAW_DESCRIPTIONS_DICT, LAW_NAMES_DICT = load_dicts()
 
 # global default
-OPENAI_API_KEY = st.secrets['OPENAI_API_KEY']
-ANTHROPIC_API_KEY = st.secrets['ANTHROPIC_API_KEY']
-CHROMA_HOST = st.secrets['CHROMA_HOST']
+OPENAI_API_KEY = st.secrets["OPENAI_API_KEY"]
+ANTHROPIC_API_KEY = st.secrets["ANTHROPIC_API_KEY"]
+CHROMA_HOST = st.secrets["CHROMA_HOST"]
 
 
 Settings.embed_model = OpenAIEmbedding(
@@ -73,9 +74,7 @@ Settings.embed_model = OpenAIEmbedding(
 # )
 
 # gpt-4o,
-Settings.llm = OpenAI(
-    model="gpt-4o", api_key=OPENAI_API_KEY, temperature=0.1
-)
+Settings.llm = OpenAI(model="gpt-4o", api_key=OPENAI_API_KEY, temperature=0.1)
 
 
 @st.cache_resource
@@ -154,7 +153,7 @@ def get_sub_question_query_engine(
 
 def get_tagging_program(input_law_link: str):
     """
-    function gets a link to adilet.zan.kz as an input and passes it to llm program in markdown 
+    function gets a link to adilet.zan.kz as an input and passes it to llm program in markdown
     """
 
     # using jina.ai to transform url link into markdown text
@@ -172,11 +171,11 @@ def get_tagging_program(input_law_link: str):
     results = []
     bad_results = []
     for doc in articles:
-        try: 
+        try:
             tagged_doc = program(law_text_content=doc).dict()
             results.append(tagged_doc)
         except Exception as e:
             print(f"error{e}")
             bad_results.append(tagged_doc)
-    
+
     return results
