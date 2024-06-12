@@ -3,8 +3,9 @@
 import os
 import re
 import requests
+import pandas as pd
 from typing import List
-from pydantic import Field
+from pydantic import Field, BaseModel
 import streamlit as st
 import chromadb
 import json
@@ -13,6 +14,7 @@ from engine.prompts import (
     RAG_CHAT_HAIKU_PROMPT,
     QUESTION_GEN_PROMPT,
     TAGGING_PROGRAM_PROMPT,
+    TAGGING_TWO_LAWS,
 )
 
 from llama_index.core import Settings, VectorStoreIndex
@@ -28,8 +30,19 @@ from llama_index.postprocessor.colbert_rerank import ColbertRerank
 from llama_index.core.tools import QueryEngineTool, ToolMetadata
 from llama_index.core.query_engine import SubQuestionQueryEngine
 from llama_index.core import get_response_synthesizer
+from llama_index.core import PromptTemplate
+from llama_index.core.output_parsers import PydanticOutputParser
 
-from engine.models import LawMetadata
+from llama_index.core.query_pipeline import (
+    QueryPipeline as QP,
+    Link,
+    InputComponent,
+)
+from llama_index.experimental.query_engine.pandas import (
+    PandasInstructionParser,
+)
+
+from engine.models import LawMetaData, LawComparison, LawRelation
 
 # from engine.const import LAW_DESCRIPTIONS_DICT
 
@@ -151,18 +164,14 @@ def get_sub_question_query_engine(
     return sub_query_engine
 
 
-def get_tagging_program(input_law_link: str):
-    """
-    function gets a link to adilet.zan.kz as an input and passes it to llm program in markdown
-    """
-
+def tag_law(input_law_link: str):
     # using jina.ai to transform url link into markdown text
     input_law = requests.get(url=f"https://r.jina.ai/{input_law_link}", timeout=30)
     # Run the function and print each article
     articles = split_articles(input_law.text)
 
     program = OpenAIPydanticProgram.from_defaults(
-        output_cls=LawMetadata,
+        output_cls=LawMetaData,
         llm=Settings.llm,
         prompt=TAGGING_PROGRAM_PROMPT,
         # verbose=True,
@@ -179,3 +188,32 @@ def get_tagging_program(input_law_link: str):
             bad_results.append(tagged_doc)
 
     return results
+
+
+def comapre_law(input_law_link: str, output_parser_model: BaseModel):
+    """
+    function is meant to compare 2 laws both for relation and difference.
+    """
+    file_path = "data/csv/constitution_tagged.csv"
+    tagged_constitution_df = pd.read_csv(file_path, sep=',')
+
+    tagged_input_law = tag_law(input_law_link=input_law_link)
+    tagged_law_input_df = pd.DataFrame(tagged_input_law)
+
+    # Rename columns
+    tagged_constitution_df.columns = [f'{col}_constitution' for col in tagged_constitution_df.columns]
+    tagged_law_input_df.columns = [f'{col}_input_law' for col in tagged_law_input_df.columns]
+
+    markdown_constitution = tagged_constitution_df.to_markdown()
+    markdown_input_law = tagged_law_input_df.to_markdown()
+
+    comparison_program = OpenAIPydanticProgram.from_defaults(
+        output_cls=output_parser_model,
+        llm=Settings.llm,
+        prompt=TAGGING_TWO_LAWS,
+        # verbose=True,
+    )
+
+    comparison = comparison_program(law_text_content_1=markdown_constitution, law_text_content_2=markdown_input_law)
+
+    return comparison.dict()

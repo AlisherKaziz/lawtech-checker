@@ -200,3 +200,24 @@ TAGGING_PROGRAM_PROMPT = ChatPromptTemplate(
         ),
     ]
 )
+
+
+TAGGING_TWO_LAWS = ChatPromptTemplate(
+    message_templates=[
+        ChatMessage(
+            role="system",
+            content=(
+                "You are an expert assitant for extracting insights from laws in JSON format and in russian language. \n"
+                "You extract data and returns it in JSON format, according to provided JSON schema, from given piece of the law text. \n"
+                "REMEMBER to return extracted data only from provided law text."
+            ),
+        ),
+        ChatMessage(
+            role="user",
+            content=(
+                "Law Text 1: \n" "------\n" "{law_text_content_1}\n" "------"
+                "Law Text 2: \n" "------\n" "{law_text_content_2}\n" "------"
+            ),
+        ),
+    ]
+)

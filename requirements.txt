@@ -18,4 +18,6 @@ streamlit-modal
 chromadb
 llama-index-vector-stores-chroma
 llama-index-postprocessor-colbert-rerank
+llama-index-experimental
 langfuse
+tabulate
