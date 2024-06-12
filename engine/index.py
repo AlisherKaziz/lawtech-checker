@@ -195,14 +195,18 @@ def comapre_law(input_law_link: str, output_parser_model: BaseModel):
     function is meant to compare 2 laws both for relation and difference.
     """
     file_path = "data/csv/constitution_tagged.csv"
-    tagged_constitution_df = pd.read_csv(file_path, sep=',')
+    tagged_constitution_df = pd.read_csv(file_path, sep=",")
 
     tagged_input_law = tag_law(input_law_link=input_law_link)
     tagged_law_input_df = pd.DataFrame(tagged_input_law)
 
     # Rename columns
-    tagged_constitution_df.columns = [f'{col}_constitution' for col in tagged_constitution_df.columns]
-    tagged_law_input_df.columns = [f'{col}_input_law' for col in tagged_law_input_df.columns]
+    tagged_constitution_df.columns = [
+        f"{col}_constitution" for col in tagged_constitution_df.columns
+    ]
+    tagged_law_input_df.columns = [
+        f"{col}_input_law" for col in tagged_law_input_df.columns
+    ]
 
     markdown_constitution = tagged_constitution_df.to_markdown()
     markdown_input_law = tagged_law_input_df.to_markdown()
@@ -214,6 +218,8 @@ def comapre_law(input_law_link: str, output_parser_model: BaseModel):
         # verbose=True,
     )
 
-    comparison = comparison_program(law_text_content_1=markdown_constitution, law_text_content_2=markdown_input_law)
+    comparison = comparison_program(
+        law_text_content_1=markdown_constitution, law_text_content_2=markdown_input_law
+    )
 
     return comparison.dict()

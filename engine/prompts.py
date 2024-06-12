@@ -215,8 +215,14 @@ TAGGING_TWO_LAWS = ChatPromptTemplate(
         ChatMessage(
             role="user",
             content=(
-                "Law Text 1: \n" "------\n" "{law_text_content_1}\n" "------"
-                "Law Text 2: \n" "------\n" "{law_text_content_2}\n" "------"
+                "Law Text 1: \n"
+                "------\n"
+                "{law_text_content_1}\n"
+                "------"
+                "Law Text 2: \n"
+                "------\n"
+                "{law_text_content_2}\n"
+                "------"
             ),
         ),
     ]
