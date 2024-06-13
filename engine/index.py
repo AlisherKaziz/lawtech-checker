@@ -63,9 +63,13 @@ def load_dicts():
 
 
 def split_articles(text):
-    pattern = r"(### Статья \d+.*?)(?=\n### Статья \d+|$)"
-    articles = re.findall(pattern, text, re.DOTALL)
+    articles = text.split('\nСтатья')
+    articles = [f'Статья{article}' for article in articles if article.strip()]
 
+    # Remove the first empty entry
+    if articles[0].strip() == "Статья":
+        articles.pop(0)
+    
     return articles
 
 
@@ -192,7 +196,7 @@ def tag_law(input_law_link: str):
 
 def comapre_law(input_law_link: str, output_parser_model: BaseModel):
     """
-    function is meant to compare 2 laws both for relation and difference.
+    function is meant to compare 2 laws both for relation and difference. you have to pass one of the model to check input law either for the realtion or diff
     """
     file_path = "data/csv/constitution_tagged.csv"
     tagged_constitution_df = pd.read_csv(file_path, sep=",")
@@ -201,15 +205,16 @@ def comapre_law(input_law_link: str, output_parser_model: BaseModel):
     tagged_law_input_df = pd.DataFrame(tagged_input_law)
 
     # Rename columns
-    tagged_constitution_df.columns = [
-        f"{col}_constitution" for col in tagged_constitution_df.columns
-    ]
-    tagged_law_input_df.columns = [
-        f"{col}_input_law" for col in tagged_law_input_df.columns
-    ]
+    # tagged_constitution_df.columns = [
+    #     f"{col}_constitution" for col in tagged_constitution_df.columns
+    # ]
+    # tagged_law_input_df.columns = [
+    #     f"{col}_input_law" for col in tagged_law_input_df.columns
+    # ]
 
     markdown_constitution = tagged_constitution_df.to_markdown()
-    markdown_input_law = tagged_law_input_df.to_markdown()
+    # fill empty strings 
+    df_filled = tagged_law_input_df.replace("","Не указана.")
 
     comparison_program = OpenAIPydanticProgram.from_defaults(
         output_cls=output_parser_model,
@@ -218,8 +223,18 @@ def comapre_law(input_law_link: str, output_parser_model: BaseModel):
         # verbose=True,
     )
 
-    comparison = comparison_program(
-        law_text_content_1=markdown_constitution, law_text_content_2=markdown_input_law
-    )
+    new_rows = []
 
-    return comparison.dict()
+    for index, row in df_filled.iterrows():
+        # Convert the row to a markdown string
+        markdown_input_article = row.to_markdown(tablefmt="grid")
+        # Process the markdown to create a Pydantic model
+        processed_data = comparison_program(law_text_content_1=markdown_constitution, law_text_content_2=markdown_input_article)
+        # Convert the Pydantic model to a dictionary and merge with the original row
+        new_row = row.to_dict()
+        new_row.update(processed_data.dict())
+        new_rows.append(new_row)
+    
+    new_tagged_df = pd.DataFrame(new_rows)
+
+    return new_tagged_df

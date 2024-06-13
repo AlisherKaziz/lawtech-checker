@@ -5,7 +5,7 @@ from typing import List
 class LawMetaData(BaseModel):
     """Datamodel for law metadata details."""
 
-    law_title: str | None = Field(description="Title of the law.")
+    law_title: str | None = Field(description="Title of the law (ex. Статья 1).")
     main_goal: str = Field(description="Main goal of the law.")
     scope: str = Field(description="Scope, to whom the law applies")
     description: str = Field(description="Law description.")
@@ -30,9 +30,9 @@ class LawComparison(BaseModel):
     constitution_law_title: List[str] | None = Field(
         description="Title(s) of the constitution law that input law have inconsistency with."
     )
-    input_law_title: List[str] | None = Field(
-        description="Title(s) of the input law that inconsistent with constitution law."
-    )
+    # input_law_title: List[str] | None = Field(
+    #     description="Title(s) of the input law that inconsistent with constitution law."
+    # )
     details_of_comparison: str | None = Field(
         description="Details of comaprison for inconsistency between constitution and input laws."
     )
@@ -47,9 +47,9 @@ class LawRelation(BaseModel):
     constitution_law_title: List[str] | None = Field(
         description="Title(s) of the constitution law that input law have relation to."
     )
-    input_law_title: List[str] | None = Field(
-        description="Title(s) of the input law that related to constitution law."
-    )
+    # input_law_title: List[str] | None = Field(
+    #     description="Title(s) of the input law that related to constitution law."
+    # )
     details_of_relation: str | None = Field(
         description="Details of relation between constitution and input laws."
     )
