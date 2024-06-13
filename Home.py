@@ -6,6 +6,7 @@ st.set_page_config(
     layout="centered",
 )
 
+
 st.write("# AI Система для Юридической Поддержки")
 
 st.sidebar.success("Выберите функционал выше.")
