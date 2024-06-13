@@ -63,13 +63,13 @@ def load_dicts():
 
 
 def split_articles(text):
-    articles = text.split('\nСтатья')
-    articles = [f'Статья{article}' for article in articles if article.strip()]
+    articles = text.split("\nСтатья")
+    articles = [f"Статья{article}" for article in articles if article.strip()]
 
     # Remove the first empty entry
     if articles[0].strip() == "Статья":
         articles.pop(0)
-    
+
     return articles
 
 
@@ -213,8 +213,8 @@ def comapre_law(input_law_link: str, output_parser_model: BaseModel):
     # ]
 
     markdown_constitution = tagged_constitution_df.to_markdown()
-    # fill empty strings 
-    df_filled = tagged_law_input_df.replace("","Не указана.")
+    # fill empty strings
+    df_filled = tagged_law_input_df.replace("", "Не указана.")
 
     comparison_program = OpenAIPydanticProgram.from_defaults(
         output_cls=output_parser_model,
@@ -229,12 +229,15 @@ def comapre_law(input_law_link: str, output_parser_model: BaseModel):
         # Convert the row to a markdown string
         markdown_input_article = row.to_markdown(tablefmt="grid")
         # Process the markdown to create a Pydantic model
-        processed_data = comparison_program(law_text_content_1=markdown_constitution, law_text_content_2=markdown_input_article)
+        processed_data = comparison_program(
+            law_text_content_1=markdown_constitution,
+            law_text_content_2=markdown_input_article,
+        )
         # Convert the Pydantic model to a dictionary and merge with the original row
         new_row = row.to_dict()
         new_row.update(processed_data.dict())
         new_rows.append(new_row)
-    
+
     new_tagged_df = pd.DataFrame(new_rows)
 
     return new_tagged_df
