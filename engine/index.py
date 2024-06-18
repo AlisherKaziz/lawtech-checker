@@ -38,9 +38,6 @@ from llama_index.core.query_pipeline import (
     Link,
     InputComponent,
 )
-from llama_index.experimental.query_engine.pandas import (
-    PandasInstructionParser,
-)
 
 from engine.models import LawMetaData, LawComparison, LawRelation
 
@@ -170,7 +167,8 @@ def get_sub_question_query_engine(
 
 def tag_law(input_law_link: str):
     # using jina.ai to transform url link into markdown text
-    input_law = requests.get(url=f"https://r.jina.ai/{input_law_link}", timeout=30)
+    input_law = requests.get(
+        url=f"https://r.jina.ai/{input_law_link}", timeout=30)
     # Run the function and print each article
     articles = split_articles(input_law.text)
 
