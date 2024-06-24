@@ -1,7 +1,6 @@
 from io import StringIO
 import streamlit as st
 from annotated_text import annotated_text
-import hmac
 
 # import fitz
 from src import (
@@ -36,63 +35,18 @@ from docx import Document
 import streamlit_shadcn_ui as ui
 
 
-st.set_page_config(
-    page_title="Модуль проверки юридической техники",
-    page_icon="📊",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
+# st.set_page_config(
+#     page_title="Модуль проверки юридической техники",
+#     page_icon="📊",
+#     layout="wide",
+#     initial_sidebar_state="expanded",
+# )
 
 # Check password
 # <img src="https://www.gov.kz/uploads/2024/3/29/1888dda3b7e55ac3e8965c41f1c60b18_original.1154074.png" alt="lock" width="100" height="100"/>
 
 
-def check_password():
-    """Returns `True` if the user had a correct password."""
 
-    def login_form():
-        """Form with widgets to collect user information"""
-        col1, col2, col3 = st.columns(3)
-        with col2:
-            html_data = """
-            <div style="text-align: center;">
-            <h3>SMARTJUSTICE.KZ</h3>
-            <p style="font-size:20px; font-weight:600">Авторизация</p>
-            </div>
-            """
-            st.markdown(html_data, unsafe_allow_html=True)
-            with st.form("Credentials"):
-                st.text_input("Логин", key="username")
-                st.text_input("Пароль", type="password", key="password")
-                st.form_submit_button("Войти", on_click=password_entered)
-
-    def password_entered():
-        """Checks whether a password entered by the user is correct."""
-        if st.session_state["username"] in st.secrets[
-            "passwords"
-        ] and hmac.compare_digest(
-            st.session_state["password"],
-            st.secrets.passwords[st.session_state["username"]],
-        ):
-            st.session_state["password_correct"] = True
-            del st.session_state["password"]  # Don't store the username or password.
-            del st.session_state["username"]
-        else:
-            st.session_state["password_correct"] = False
-
-    # Return True if the username + password is validated.
-    if st.session_state.get("password_correct", False):
-        return True
-
-    # Show inputs for username + password.
-    login_form()
-    if "password_correct" in st.session_state:
-        st.error("😕 User not known or password incorrect")
-    return False
-
-
-if not check_password():
-    st.stop()
 # Check password end
 
 tool, nlp = init_language_tool()

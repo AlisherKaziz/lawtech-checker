@@ -40,7 +40,7 @@ from llama_index.core import Settings
 from langfuse.llama_index import LlamaIndexCallbackHandler
 import json
 
-st.set_page_config(layout="wide")
+# st.set_page_config(layout="wide")
 
 
 # @st.cache_data

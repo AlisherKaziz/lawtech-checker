@@ -4,7 +4,7 @@ from engine.load import build_index
 import os
 import json
 
-st.set_page_config(layout="wide")
+# st.set_page_config(layout="wide")
 
 if "uploaded_file" not in st.session_state:
     st.session_state["uploaded_file"] = None

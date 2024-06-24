@@ -33,7 +33,7 @@ from src import (
     answer_issue,
 )
 
-st.set_page_config(layout="wide")
+# st.set_page_config(layout="wide")
 
 if "lawsuit" not in st.session_state:
     st.session_state["lawsuit"] = ""
