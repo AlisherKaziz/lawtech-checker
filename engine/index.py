@@ -166,9 +166,31 @@ def get_sub_question_query_engine(
 
 
 def tag_law(input_law_link: str):
+    """
+    Tags articles of a law document with metadata using AI.
+
+    This function fetches the content of a law document from a given URL,
+    splits it into articles, and then uses an AI model to tag each article
+    with metadata.
+
+    Args:
+        input_law_link (str): The URL link to the law document.
+
+    Returns:
+        List[Dict]: A list of dictionaries, where each dictionary contains
+        the tagged metadata for an article.
+
+    Raises:
+        Exception: If there's an error in processing any article.
+
+    Note:
+        - Uses jina.ai to transform the URL into markdown text.
+        - Requires an OpenAI API key to be set in the environment.
+        - Any articles that fail to process are added to a 'bad_results' list
+          (not returned, but printed to console).
+    """
     # using jina.ai to transform url link into markdown text
-    input_law = requests.get(
-        url=f"https://r.jina.ai/{input_law_link}", timeout=30)
+    input_law = requests.get(url=f"https://r.jina.ai/{input_law_link}", timeout=30)
     # Run the function and print each article
     articles = split_articles(input_law.text)
 
@@ -194,7 +216,25 @@ def tag_law(input_law_link: str):
 
 def comapre_law(input_law_link: str, output_parser_model: BaseModel):
     """
-    function is meant to compare 2 laws both for relation and difference. you have to pass one of the model to check input law either for the realtion or diff
+    Compares two laws for relations and differences.
+
+    This function takes a link to a law document, tags it, and then compares
+    it with a pre-tagged constitution. The comparison is done using an AI model
+    that analyzes the relations and differences between the two laws.
+
+    Args:
+        input_law_link (str): The URL link to the input law document.
+        output_parser_model (BaseModel): A Pydantic model class that defines
+            the structure of the output for the comparison.
+
+    Returns:
+        pd.DataFrame: A DataFrame containing the original input law data
+        along with the comparison results.
+
+    Note:
+        - Requires a pre-tagged constitution CSV file at "data/csv/constitution_tagged.csv".
+        - Uses OpenAI's API for the comparison, so an API key must be set.
+        - The output structure depends on the provided output_parser_model.
     """
     file_path = "data/csv/constitution_tagged.csv"
     tagged_constitution_df = pd.read_csv(file_path, sep=",")
